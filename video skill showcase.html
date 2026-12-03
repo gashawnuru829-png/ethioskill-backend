@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EthioSkill – TikTok Style Recorder</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#000;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  height:100vh;
+  overflow:hidden;
+}
+.app{
+  width:100%;
+  max-width:430px;
+  height:100vh;
+  margin:auto;
+  position:relative;
+  background:#000;
+}
+
+/* VIDEO */
+video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* TOP BAR */
+.top-tabs{
+  position:absolute;
+  top:0;
+  width:100%;
+  padding:12px;
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  font-size:14px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent);
+  z-index:10;
+}
+.top-tabs span{
+  opacity:.6;
+}
+.top-tabs .active{
+  opacity:1;
+  font-weight:bold;
+}
+
+/* RIGHT ACTIONS */
+.actions{
+  position:absolute;
+  right:10px;
+  bottom:110px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  align-items:center;
+  z-index:10;
+}
+.actions div{
+  text-align:center;
+  font-size:12px;
+  cursor:pointer;
+}
+.actions i{
+  font-size:24px;
+  display:block;
+}
+
+/* RECORD BUTTON */
+.record-box{
+  position:absolute;
+  bottom:85px;
+  left:15px;
+  z-index:10;
+}
+button{
+  padding:10px 22px;
+  border-radius:25px;
+  border:none;
+  background:#ff0050;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+.stop{
+  display:none;
+  background:#fff;
+  color:#000;
+}
+
+/* STATUS */
+.status{
+  position:absolute;
+  top:15px;
+  right:15px;
+  font-size:12px;
+  color:#ff0050;
+  z-index:10;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:70px;
+  background:#000;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  border-top:1px solid #222;
+  z-index:10;
+}
+.bottom-nav div{
+  text-align:center;
+  font-size:11px;
+  opacity:.7;
+}
+.bottom-nav .active{
+  opacity:1;
+  font-weight:bold;
+}
+.upload{
+  background:#fff;
+  color:#000;
+  padding:6px 14px;
+  border-radius:8px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- TOP -->
+  <div class="top-tabs">
+    <span>LIVE</span>
+    <span>STEM</span>
+    <span>Explore</span>
+    <span>Following</span>
+    <span class="active">For You</span>
+  </div>
+
+  <div class="status" id="status">● LIVE</div>
+
+  <!-- VIDEO -->
+  <video id="preview" autoplay muted playsinline></video>
+
+  <!-- RIGHT ACTIONS -->
+  <div class="actions">
+    <div><i>❤️</i>Like</div>
+    <div><i>💬</i>Comment</div>
+    <div><i>🔗</i>Share</div>
+    <div><i>➕</i>Follow</div>
+  </div>
+
+  <!-- RECORD -->
+  <div class="record-box">
+    <button id="startBtn">🔴 Record</button>
+    <button id="stopBtn" class="stop">⏹ Stop</button>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="active">🏠<br>Home</div>
+    <div>👥<br>Friends</div>
+    <div class="upload">＋</div>
+    <div>📥<br>Inbox</div>
+    <div>👤<br>Profile</div>
+  </div>
+
+</div>
+
+<script>
+const video = document.getElementById("preview");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusEl = document.getElementById("status");
+
+let mediaRecorder;
+let recordedChunks=[];
+
+/* 🔧 Cloudinary */
+const CLOUD_NAME="dcemr1jgc";
+const UPLOAD_PRESET="my-video-preset";
+
+/* CAMERA */
+async function initCamera(){
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:"user"},
+    audio:true
+  });
+  video.srcObject=stream;
+
+  mediaRecorder = new MediaRecorder(stream,{mimeType:"video/webm"});
+  mediaRecorder.ondataavailable=e=>{
+    if(e.data.size>0) recordedChunks.push(e.data);
+  };
+  mediaRecorder.onstop=()=>{
+    const blob=new Blob(recordedChunks,{type:"video/webm"});
+    recordedChunks=[];
+    uploadVideo(blob);
+  };
+}
+
+/* RECORD */
+startBtn.onclick=()=>{
+  mediaRecorder.start();
+  startBtn.style.display="none";
+  stopBtn.style.display="inline-block";
+  statusEl.innerText="● RECORDING";
+};
+
+/* STOP */
+stopBtn.onclick=()=>{
+  mediaRecorder.stop();
+  stopBtn.style.display="none";
+  startBtn.style.display="inline-block";
+  statusEl.innerText="● UPLOADING...";
+};
+
+/* UPLOAD */
+async function uploadVideo(blob){
+  const formData=new FormData();
+  formData.append("file",blob);
+  formData.append("upload_preset",UPLOAD_PRESET);
+
+  const res=await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
+    {method:"POST",body:formData}
+  );
+  const data=await res.json();
+  console.log(data.secure_url);
+  alert("✅ Video Uploaded!");
+  statusEl.innerText="● LIVE";
+}
+
+window.onload=initCamera;
+</script>
+
+</body>
+</html>

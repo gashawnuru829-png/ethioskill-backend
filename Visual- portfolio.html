@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EthioSkill – Skill & Interview Recorder</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#000;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  height:100vh;
+  overflow:hidden;
+}
+.app{
+  width:100%;
+  max-width:430px;
+  height:100vh;
+  margin:auto;
+  position:relative;
+  background:#000;
+}
+
+/* VIDEO */
+video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* TOP BAR – ETHIOSKILL */
+.top-tabs{
+  position:absolute;
+  top:0;
+  width:100%;
+  padding:12px 110px 12px 12px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:13px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);
+  z-index:10;
+}
+.top-tabs span{opacity:.6;cursor:pointer}
+.top-tabs .active{
+  opacity:1;
+  font-weight:bold;
+  color:#0ea5e9;
+}
+
+/* STATUS */
+.status{
+  position:absolute;
+  top:10px;
+  right:10px;
+  font-size:11px;
+  color:#0ea5e9;
+  z-index:10;
+}
+
+/* RIGHT ACTIONS – PROFESSIONAL */
+.actions{
+  position:absolute;
+  right:10px;
+  bottom:120px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  align-items:center;
+  z-index:10;
+}
+.actions div{
+  text-align:center;
+  font-size:11px;
+  cursor:pointer;
+  opacity:.85;
+}
+.actions i{
+  font-size:22px;
+  display:block;
+}
+
+/* RECORD */
+.record-box{
+  position:absolute;
+  bottom:90px;
+  left:15px;
+  z-index:10;
+}
+button{
+  padding:10px 22px;
+  border-radius:25px;
+  border:none;
+  background:#0ea5e9;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+.stop{
+  display:none;
+  background:#fff;
+  color:#000;
+}
+
+/* BOTTOM NAV – ETHIOSKILL */
+.bottom-nav{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:70px;
+  background:#000;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  border-top:1px solid #222;
+  z-index:10;
+}
+.bottom-nav div{
+  text-align:center;
+  font-size:11px;
+  opacity:.7;
+  cursor:pointer;
+}
+.bottom-nav .active{
+  opacity:1;
+  font-weight:bold;
+  color:#0ea5e9;
+}
+.upload{
+  background:#0ea5e9;
+  color:#fff;
+  padding:8px 16px;
+  border-radius:10px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- TOP TABS -->
+  <div class="top-tabs">
+    <span class="active">🎓 Learn</span>
+    <span>🎥 Interview</span>
+    <span>🤝 Mentors</span>
+    <span>🌍 Explore</span>
+  </div>
+
+  <div class="status" id="status">🎥 SESSION LIVE</div>
+
+  <!-- VIDEO -->
+  <video id="preview" autoplay muted playsinline></video>
+
+  <!-- RIGHT ACTIONS -->
+  <div class="actions">
+    <div id="endorseBtn"><i>👍</i><span class="act-label">Endorse</span></div>
+    <div id="discussBtn"><i>🗣</i><span class="act-label">Discuss</span></div>
+    <div id="connectBtn"><i>🤝</i><span class="act-label">Connect</span></div>
+    <div id="saveBtn"><i>⭐</i><span class="act-label">Save</span></div>
+  </div>
+
+  <!-- RECORD -->
+  <div class="record-box">
+    <button type="button" id="startBtn">🎬 Record Skill</button>
+    <button type="button" id="stopBtn" class="stop">⏹ Stop</button>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="active" id="navFeed">🏠<br>Feed</div>
+    <div id="navSkills">🎓<br>Skills</div>
+    <div class="upload" id="navUpload">🎥</div>
+    <div id="navNetwork">🤝<br>Network</div>
+    <div id="navProfile">👤<br>Profile</div>
+  </div>
+
+</div>
+
+<!-- Tab Notice Banner -->
+<div id="portfolioTabBanner" style="display:none; position:fixed; top:56px; left:50%; transform:translateX(-50%); background:#0f172a; color:#f8fafc; border:1px solid #0ea5e9; padding:8px 14px; border-radius:10px; font-size:12px; z-index:1500; max-width:390px; width:90%; text-align:center;">
+  <span id="portfolioTabText"></span>
+  <button type="button" id="closeTabBanner" style="margin-left:10px; padding:2px 8px; border-radius:6px; font-size:11px; background:#0ea5e9; color:#fff; border:none; cursor:pointer;">✕</button>
+</div>
+
+<!-- Discuss Modal -->
+<div id="portfolioDiscussModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:2000; justify-content:center; align-items:center; padding:16px;">
+  <div style="background:#111827; color:#fff; padding:20px; border-radius:14px; max-width:380px; width:100%; border:1px solid #0ea5e9;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px; color:#0ea5e9;">Discuss / ውይይት</h3>
+      <button type="button" id="closeDiscussBtn" style="background:none; border:none; color:#fff; font-size:18px; padding:2px 8px; cursor:pointer;">✕</button>
+    </div>
+    <div id="discussList" style="max-height:180px; overflow-y:auto; background:#0b1120; padding:10px; border-radius:8px; margin-bottom:10px; font-size:13px;">
+      <p style="opacity:0.7; margin:0;">ስለዚህ ክህሎት ወይም ኢንተርቪው ሐሳብዎን ይጻፉ።</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <input id="discussInput" type="text" placeholder="አስተያየት ይጻፉ..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff;">
+      <button type="button" id="sendDiscussBtn" style="padding:8px 14px; border-radius:8px; font-size:13px;">ላክ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const video = document.getElementById("preview");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusEl = document.getElementById("status");
+
+let mediaRecorder;
+let recordedChunks = [];
+let isUploading = false;
+
+/* CLOUDINARY */
+const CLOUD_NAME = "dcemr1jgc";
+const UPLOAD_PRESET = "my-video-preset";
+
+/* BACKEND API BASE (Live ሲሆን የ Live Backend URL-ህን ቀይር) */
+const ETHIOSKILL_API_BASE = "https://ethioskill-backend.onrender.com";
+
+function getActiveProfile() {
+  try {
+    const raw = localStorage.getItem("userProfile") || localStorage.getItem("userData");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      name: parsed.name || "Portfolio Creator",
+      education: parsed.education || parsed.edu || "",
+      skill: parsed.skill || parsed.role || "Skill Portfolio Video",
+      role: parsed.role || parsed.skill || "Skill Portfolio Video"
+    };
+  } catch (e) {
+    return {
+      name: "Portfolio Creator",
+      education: "",
+      skill: "Skill Portfolio Video",
+      role: "Skill Portfolio Video"
+    };
+  }
+}
+
+async function saveVideoToFeedAndBackend(videoUrl) {
+  if (!videoUrl) return;
+  const profile = getActiveProfile();
+  const entry = {
+    id: Date.now(),
+    name: profile.name,
+    source: profile.name,
+    education: profile.education,
+    skill: profile.skill,
+    video: videoUrl,
+    videoUrl: videoUrl,
+    time: new Date().toLocaleString()
+  };
+
+  try {
+    localStorage.setItem("recordedVideo", videoUrl);
+    localStorage.setItem("userVideo", videoUrl);
+    const list = JSON.parse(localStorage.getItem("allFeedVideos") || "[]");
+    list.unshift(entry);
+    localStorage.setItem("allFeedVideos", JSON.stringify(list));
+  } catch (e) {
+    console.warn("localStorage save warning:", e);
+  }
+
+  try {
+    await fetch(`${ETHIOSKILL_API_BASE}/api/state`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        profile: profile,
+        video: entry
+      })
+    });
+  } catch (e) {
+    console.warn("Backend sync skipped/failed:", e);
+  }
+}
+
+/* CAMERA INIT */
+async function initCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: true
+    });
+    video.srcObject = stream;
+
+    let options = {};
+    if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("video/webm")) {
+      options.mimeType = "video/webm";
+    }
+
+    mediaRecorder = new MediaRecorder(stream, options);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: "video/webm" });
+      recordedChunks = [];
+      uploadVideo(blob);
+    };
+  } catch (err) {
+    alert("Camera or microphone permission denied");
+    console.error(err);
+  }
+}
+
+/* RECORD */
+startBtn.onclick = () => {
+  if (!mediaRecorder || mediaRecorder.state === "recording") {
+    if (!mediaRecorder) alert("Camera not ready");
+    return;
+  }
+  recordedChunks = [];
+  mediaRecorder.start();
+  startBtn.style.display = "none";
+  stopBtn.style.display = "inline-block";
+  statusEl.innerText = "🎬 RECORDING SKILL";
+};
+
+/* STOP */
+stopBtn.onclick = () => {
+  if (!mediaRecorder || mediaRecorder.state === "inactive") return;
+  mediaRecorder.stop();
+  stopBtn.style.display = "none";
+  startBtn.style.display = "inline-block";
+  statusEl.innerText = "☁️ UPLOADING VIDEO...";
+};
+
+/* UPLOAD TO CLOUDINARY + SYNC TO BACKEND + GO TO FEED */
+async function uploadVideo(blob) {
+  if (isUploading) return;
+  isUploading = true;
+
+  try {
+    const formData = new FormData();
+    formData.append("file", blob);
+    formData.append("upload_preset", UPLOAD_PRESET);
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
+      { method: "POST", body: formData }
+    );
+
+    if (!res.ok) throw new Error("Upload failed");
+
+    const data = await res.json();
+    const secureUrl = data && data.secure_url ? data.secure_url : null;
+
+    if (secureUrl) {
+      await saveVideoToFeedAndBackend(secureUrl);
+      statusEl.innerText = "✅ UPLOADED";
+      alert("✅ Skill Video Uploaded!");
+      window.location.href = "feed.html";
+    } else {
+      throw new Error("No secure_url returned");
+    }
+  } catch (err) {
+    alert("❌ Upload failed");
+    statusEl.innerText = "⚠️ ERROR";
+    console.error(err);
+    isUploading = false;
+  }
+}
+
+window.onload = initCamera;
+</script>
+
+<script>
+(function() {
+  const STORAGE_KEY = "ethioskill_interactions_v1";
+  let state;
+  try {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      endorsed: 0,
+      connected: 0,
+      savedCount: 0,
+      discussions: []
+    };
+  } catch (e) {
+    state = { endorsed: 0, connected: 0, savedCount: 0, discussions: [] };
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function setLabel(elId, baseText, count) {
+    const el = document.querySelector("#" + elId + " .act-label");
+    if (!el) return;
+    el.textContent = count > 0 ? `${baseText} (${count})` : baseText;
+  }
+
+  setLabel("endorseBtn", "Endorse", state.endorsed);
+  setLabel("connectBtn", "Connect", state.connected);
+  setLabel("saveBtn", "Save", state.savedCount);
+
+  const endorseBtn = document.getElementById("endorseBtn");
+  const discussBtn = document.getElementById("discussBtn");
+  const connectBtn = document.getElementById("connectBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  if (endorseBtn) {
+    endorseBtn.addEventListener("click", function() {
+      state.endorsed += 1;
+      persist();
+      setLabel("endorseBtn", "Endorse", state.endorsed);
+    });
+  }
+
+  const discussModal = document.getElementById("portfolioDiscussModal");
+  const closeDiscussBtn = document.getElementById("closeDiscussBtn");
+  const sendDiscussBtn = document.getElementById("sendDiscussBtn");
+  const discussInput = document.getElementById("discussInput");
+  const discussList = document.getElementById("discussList");
+
+  if (discussList && Array.isArray(state.discussions) && state.discussions.length > 0) {
+    discussList.innerHTML = state.discussions.map(d => `<p style="margin:6px 0;">• ${d}</p>`).join("");
+  }
+
+  if (discussBtn) {
+    discussBtn.addEventListener("click", function() {
+      if (discussModal) discussModal.style.display = "flex";
+    });
+  }
+
+  if (closeDiscussBtn && discussModal) {
+    closeDiscussBtn.addEventListener("click", function() {
+      discussModal.style.display = "none";
+    });
+  }
+
+  if (sendDiscussBtn && discussInput && discussList) {
+    sendDiscussBtn.addEventListener("click", function() {
+      const text = discussInput.value.trim();
+      if (!text) return;
+      state.discussions.push(text);
+      persist();
+      const p = document.createElement("p");
+      p.style.margin = "6px 0";
+      p.textContent = "• " + text;
+      discussList.appendChild(p);
+      discussInput.value = "";
+      discussList.scrollTop = discussList.scrollHeight;
+    });
+  }
+
+  if (connectBtn) {
+    connectBtn.addEventListener("click", function() {
+      state.connected += 1;
+      persist();
+      setLabel("connectBtn", "Connect", state.connected);
+      alert("የግንኙነት ጥያቄ ተልኳል! (Connection request sent)");
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", function() {
+      state.savedCount += 1;
+      persist();
+      setLabel("saveBtn", "Save", state.savedCount);
+      localStorage.setItem("ethioSkillSavedPortfolio", JSON.stringify({
+        savedAt: new Date().toLocaleString(),
+        endorse: state.endorsed,
+        connect: state.connected
+      }));
+      alert("ወደ Saved ተቀምጧል!");
+    });
+  }
+
+  const banner = document.getElementById("portfolioTabBanner");
+  const bannerText = document.getElementById("portfolioTabText");
+  const closeBanner = document.getElementById("closeTabBanner");
+
+  function showTabNotice(msg) {
+    if (!banner || !bannerText) return;
+    bannerText.textContent = msg;
+    banner.style.display = "block";
+  }
+
+  if (closeBanner && banner) {
+    closeBanner.addEventListener("click", function() {
+      banner.style.display = "none";
+    });
+  }
+
+  const topSpans = document.querySelectorAll(".top-tabs span");
+  topSpans.forEach(function(sp) {
+    sp.addEventListener("click", function() {
+      topSpans.forEach(function(s) { s.classList.remove("active"); });
+      sp.classList.add("active");
+      showTabNotice(sp.textContent.trim() + " ክፍል ተመርጧል — ቪዲዮ ለመቅረጽ 'Record Skill' ይጫኑ።");
+    });
+  });
+
+  const navFeed = document.getElementById("navFeed");
+  const navSkills = document.getElementById("navSkills");
+  const navUpload = document.getElementById("navUpload");
+  const navNetwork = document.getElementById("navNetwork");
+  const navProfile = document.getElementById("navProfile");
+
+  if (navFeed) navFeed.addEventListener("click", function() { window.location.href = "feed.html"; });
+  if (navProfile) navProfile.addEventListener("click", function() { window.location.href = "video-profile.html"; });
+  if (navSkills) navSkills.addEventListener("click", function() { showTabNotice("Skills: ካሜራውን በመፍቀድ 'Record Skill' በመጫን የክህሎት ቪዲዮ ይቅረጹ።"); });
+  if (navNetwork) navNetwork.addEventListener("click", function() { showTabNotice("Network: በቀኝ በኩል ያለውን 'Connect' ወይም 'Discuss' በመጠቀም ይገናኙ።"); });
+  if (navUpload) navUpload.addEventListener("click", function() {
+    const recBtn = document.getElementById("startBtn");
+    if (recBtn) recBtn.click();
+  });
+})();
+</script>
+</body>
+</html>

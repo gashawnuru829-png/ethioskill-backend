@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed - EthioSkill</title>
+    <style>
+        #chat-window {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;
+            border-radius: 20px !important;
+        }
+
+        .video-sidebar {
+            position: absolute;
+            right: 15px;
+            bottom: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .action-btn {
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            cursor: pointer;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .action-btn span {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 75px 20px 110px 20px;
+            margin: 0;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1500;
+        }
+
+        .top-bar-title {
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-pill-btn {
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid #ffcc00;
+            background: rgba(255, 204, 0, 0.12);
+            color: #ffcc00;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-pill-btn:hover {
+            background: #ffcc00;
+            color: #1a1a2e;
+        }
+
+        .video-container {
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .video-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 420px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .video-card video {
+            width: 100%;
+            border-radius: 12px;
+            border: 3px solid #ffcc00;
+            margin-bottom: 12px;
+        }
+
+        .hire-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #ffcc00;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hire-btn:hover {
+            opacity: 0.92;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        #videoPlayer {
+            width: 100%;
+            border-radius: 15px;
+            border: 4px solid #ffcc00;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #ffcc00;
+        }
+
+        .info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .hire-request-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 204, 0, 0.25);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        .status-pending {
+            background: rgba(250, 204, 21, 0.2);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+        }
+
+        .status-reviewed {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- የላይኛው አሰሳ እና የቅጥር ጥያቄዎች መመልከቻ አሞሌ -->
+    <div class="top-bar">
+        <span class="top-bar-title">EthioSkill Feed</span>
+        <div class="top-bar-actions">
+            <button type="button" class="nav-pill-btn" onclick="window.location.href='video-profile.html'">+ ቪዲዮ ቅረጽ</button>
+            <button type="button" class="nav-pill-btn" onclick="openRequestsViewer()">የቅጥር ጥያቄዎች (<span id="hireBadgeCount">0</span>)</button>
+        </div>
+    </div>
+
+    <div class="video-container">
+        <div class="video-card">
+            <video src="https://www.w3schools.com/html/mov_bbb.mp4" loop muted playsinline autoplay></video>
+            <div class="video-info">
+                <h3>አቤል ከበደ</h3>
+                <p>Graphic Designer</p>
+                <button type="button" class="hire-btn">Hire Me</button>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <video src="https://www.w3schools.com/html/movie.mp4" loop muted playsinline autoplay></video>
+            <div class="video-info">
+                <h3>ሳራ ካሳ</h3>
+                <p>Video Editor</p>
+                <button type="button" class="hire-btn">Hire Me</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>የባለሙያ መገለጫ</h1>
+        <video id="videoPlayer" controls></video>
+        <div class="info">
+            <h2 id="userName">ስም፡ በመጫን ላይ...</h2>
+            <p id="userEdu">ትምህርት፡ በመጫን ላይ...</p>
+        </div>
+    </div>
+
+    <div id="dynamicFeedContainer" style="max-width: 900px; margin: 30px auto; display: flex; flex-direction: column; gap: 20px;"></div>
+
+    <!-- Hire Me መላኪያ Modal -->
+    <div id="hireModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: #16213e; color: white; padding: 25px; border-radius: 15px; max-width: 420px; width: 100%; border: 2px solid #ffcc00; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0; color: #ffcc00;">የቅጥር ጥያቄ / Hire Request</h3>
+                <button type="button" onclick="closeHireModal()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">✕</button>
+            </div>
+            <p id="hireTargetInfo" style="margin: 0 0 12px 0; font-size: 14px;"></p>
+            <input id="hirerContact" type="text" placeholder="ስልክዎን ወይም ኢሜይልዎን ያስገቡ" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: none; margin-bottom: 10px;">
+            <textarea id="hireNote" rows="3" placeholder="የሥራ ዝርዝር ወይም የኢንተርቪው መልዕክት ይጻፉ..." style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: none; margin-bottom: 12px;"></textarea>
+            <button type="button" onclick="submitHireRequest()" style="width: 100%; padding: 10px; background: #ffcc00; color: #1a1a2e; font-weight: bold; border: none; border-radius: 8px; cursor: pointer;">ጥያቄ ላክ</button>
+            <p id="hireStatusMsg" style="margin-top: 10px; font-size: 13px; color: #4ade80;"></p>
+        </div>
+    </div>
+
+    <!-- የተላኩ የቅጥር ጥያቄዎች መመልከቻ Modal -->
+    <div id="requestsViewerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 2050; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: #16213e; color: white; padding: 22px; border-radius: 15px; max-width: 520px; width: 100%; border: 2px solid #ffcc00; text-align: left; max-height: 85vh; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="margin: 0; color: #ffcc00;">የተላኩ የቅጥር ጥያቄዎች</h3>
+                <button type="button" onclick="closeRequestsViewer()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">✕</button>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                <button type="button" onclick="refreshHireRequestsFromServer()" style="padding: 6px 12px; border-radius: 6px; border: none; background: #0ea5e9; color: white; font-size: 12px; font-weight: bold; cursor: pointer;">ከ Backend አድስ</button>
+                <button type="button" onclick="clearAllHireRequests()" style="padding: 6px 12px; border-radius: 6px; border: none; background: #ef4444; color: white; font-size: 12px; font-weight: bold; cursor: pointer;">ሁሉንም አጽዳ</button>
+                <button type="button" onclick="ethioFilterRequests('all')" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px; cursor: pointer;">ሁሉም</button>
+                <button type="button" onclick="ethioFilterRequests('pending')" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px; cursor: pointer;">Pending</button>
+                <button type="button" onclick="ethioFilterRequests('reviewed')" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px; cursor: pointer;">Reviewed</button>
+            </div>
+
+            <div id="ethioStatsBar" style="margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 12px; color: #cbd5e1;">
+                ጠቅላላ: 0 | Pending: 0 | Reviewed: 0
+            </div>
+
+            <input id="ethioSearchInput" type="text" placeholder="በስም፣ በክህሎት ወይም በሁኔታ ፈልግ..." oninput="applyRequestFilters()" style="width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px;">
+
+            <p id="viewerSyncStatus" style="margin: 0 0 10px 0; font-size: 12px; color: #94a3b8;"></p>
+            <div id="requestsList" style="overflow-y: auto; flex: 1; padding-right: 4px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const ETHIOSKILL_API_BASE = "https://ethioskill-backend.onrender.com";
+
+        let selectedExpert = "";
+        let selectedSkill = "";
+        let activeFilter = "all";
+
+        // 1. የተቀረጸ ቪዲዮ እና የተጠቃሚ መረጃ ማሳየት
+        const videoData = localStorage.getItem("recordedVideo");
+        if (videoData) {
+            document.getElementById("videoPlayer").src = videoData;
+        }
+
+        const savedData = localStorage.getItem("userProfile") || localStorage.getItem("userData");
+        if (savedData) {
+            try {
+                const user = JSON.parse(savedData);
+                document.getElementById("userName").innerText = "ስም፦ " + (user.name || "ያልተገኘ");
+                document.getElementById("userEdu").innerText = "ትምህርት፦ " + (user.education || user.edu || "ያልተገኘ");
+            } catch (e) {
+                console.warn("Profile parse error:", e);
+            }
+        }
+
+        function getLocalHireRequests() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem("ethioSkillHireRequests"));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalHireRequests(list) {
+            localStorage.setItem("ethioSkillHireRequests", JSON.stringify(list));
+        }
+
+        function updateHireBadge() {
+            const countEl = document.getElementById("hireBadgeCount");
+            if (countEl) {
+                countEl.innerText = String(getLocalHireRequests().length);
+            }
+        }
+
+        function updateStatsBar(list) {
+            const bar = document.getElementById("ethioStatsBar");
+            if (!bar) return;
+            const total = list.length;
+            const reviewed = list.filter((item) => (item.status || "pending") === "reviewed").length;
+            const pending = Math.max(0, total - reviewed);
+            bar.textContent = `ጠቅላላ: ${total} | Pending: ${pending} | Reviewed: ${reviewed}`;
+        }
+
+        function applyRequestFilters() {
+            const listEl = document.getElementById("requestsList");
+            if (!listEl) return;
+            const searchInput = document.getElementById("ethioSearchInput");
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+            Array.from(listEl.children).forEach((card) => {
+                const status = card.dataset.status || "pending";
+                const text = card.textContent.toLowerCase();
+                const matchesFilter = activeFilter === "all" || status === activeFilter;
+                const matchesQuery = !q || text.includes(q);
+                card.style.display = matchesFilter && matchesQuery ? "" : "none";
+            });
+        }
+
+        window.ethioFilterRequests = function(filterType) {
+            activeFilter = filterType || "all";
+            applyRequestFilters();
+        };
+
+        window.toggleRequestStatus = async function(index) {
+            const list = getLocalHireRequests();
+            if (!list[index]) return;
+            const currentStatus = list[index].status || "pending";
+            list[index].status = currentStatus === "pending" ? "reviewed" : "pending";
+            saveLocalHireRequests(list);
+            renderHireRequestsList();
+            await syncBackendState({ hire_requests: list });
+        };
+
+        function renderHireRequestsList() {
+            const listBox = document.getElementById("requestsList");
+            if (!listBox) return;
+            const list = getLocalHireRequests();
+            updateHireBadge();
+            updateStatsBar(list);
+
+            if (list.length === 0) {
+                listBox.innerHTML = "<p style='color:#cbd5e1; font-size:13px;'>እስካሁን የተላከ የቅጥር ጥያቄ የለም።</p>";
+                return;
+            }
+
+            // የመጀመሪያውን index ሳናጣ በ reverse እናሳይ
+            const indexed = list.map((item, idx) => ({ item, idx })).reverse();
+
+            listBox.innerHTML = indexed.map(({ item, idx }) => {
+                const status = item.status || "pending";
+                const isReviewed = status === "reviewed";
+                const badgeClass = isReviewed ? "status-reviewed" : "status-pending";
+                const badgeLabel = isReviewed ? "Reviewed" : "Pending";
+                const toggleLabel = isReviewed ? "Mark Pending" : "Mark Reviewed";
+
+                return (
+                    "<div class='hire-request-item' data-status='" + status + "'>" +
+                        "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
+                            "<span style='color:#ffcc00; font-weight:bold;'>ባለሙያ፦ " + (item.expert || "ባለሙያ") + "</span>" +
+                            "<span class='status-badge " + badgeClass + "'>" + badgeLabel + "</span>" +
+                        "</div>" +
+                        "<div><b>ክህሎት/ትምህርት፦</b> " + (item.skill || "-") + "</div>" +
+                        "<div><b>አድራሻ (ስልክ/ኢሜይል)፦</b> " + (item.contact || "-") + "</div>" +
+                        (item.note ? "<div><b>መልዕክት፦</b> " + item.note + "</div>" : "") +
+                        "<div style='display:flex; justify-content:space-between; align-items:center; margin-top:8px;'>" +
+                            "<span style='font-size:11px; color:#94a3b8;'>ጊዜ፦ " + (item.time || "") + "</span>" +
+                            "<button type='button' onclick='toggleRequestStatus(" + idx + ")' style='padding:4px 10px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer; font-size:11px;'>" + toggleLabel + "</button>" +
+                        "</div>" +
+                    "</div>"
+                );
+            }).join("");
+
+            applyRequestFilters();
+        }
+
+        async function syncBackendState(payload) {
+            try {
+                const res = await fetch(`${ETHIOSKILL_API_BASE}/api/state`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function loadBackendState() {
+            try {
+                const res = await fetch(`${ETHIOSKILL_API_BASE}/api/state`);
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (err) {
+                return null;
+            }
+        }
+
+        window.openRequestsViewer = async function() {
+            document.getElementById("requestsViewerModal").style.display = "flex";
+            renderHireRequestsList();
+            await window.refreshHireRequestsFromServer();
+        };
+
+        window.closeRequestsViewer = function() {
+            document.getElementById("requestsViewerModal").style.display = "none";
+        };
+
+        window.refreshHireRequestsFromServer = async function() {
+            const statusEl = document.getElementById("viewerSyncStatus");
+            if (statusEl) statusEl.innerText = "ከ Backend ጋር በማመሳሰል ላይ...";
+            const remoteState = await loadBackendState();
+            if (remoteState && Array.isArray(remoteState.hire_requests)) {
+                saveLocalHireRequests(remoteState.hire_requests);
+                renderHireRequestsList();
+                if (statusEl) statusEl.innerText = "ከ Backend (ethioskill_data.json) ጋር ተመሳስሏል።";
+            } else {
+                renderHireRequestsList();
+                if (statusEl) statusEl.innerText = "የ localStorage መረጃ ታይቷል (Backend ካልተነሳ server.py ያስጀምሩ)።";
+            }
+        };
+
+        window.clearAllHireRequests = async function() {
+            saveLocalHireRequests([]);
+            renderHireRequestsList();
+            await syncBackendState({ hire_requests: [] });
+            const statusEl = document.getElementById("viewerSyncStatus");
+            if (statusEl) statusEl.innerText = "የቅጥር ጥያቄዎች ዝርዝር ጸድቷል።";
+        };
+
+        window.openHireModal = function(expertName, skillName) {
+            selectedExpert = expertName || "ባለሙያ";
+            selectedSkill = skillName || "ገላጭ";
+            document.getElementById("hireTargetInfo").innerHTML =
+                "<b>ባለሙያ፦</b> " + selectedExpert + "<br><b>ክህሎት/ትምህርት፦</b> " + selectedSkill;
+            document.getElementById("hireStatusMsg").innerText = "";
+            document.getElementById("hireModal").style.display = "flex";
+        };
+
+        window.closeHireModal = function() {
+            document.getElementById("hireModal").style.display = "none";
+        };
+
+        window.submitHireRequest = async function() {
+            const contact = document.getElementById("hirerContact").value.trim();
+            const note = document.getElementById("hireNote").value.trim();
+            if (!contact) {
+                document.getElementById("hireStatusMsg").style.color = "#f87171";
+                document.getElementById("hireStatusMsg").innerText = "እባክዎ ስልክ ወይም ኢሜይል ያስገቡ።";
+                return;
+            }
+            const entry = {
+                expert: selectedExpert,
+                skill: selectedSkill,
+                contact: contact,
+                note: note,
+                status: "pending",
+                time: new Date().toLocaleString()
+            };
+            const requests = getLocalHireRequests();
+            requests.push(entry);
+            saveLocalHireRequests(requests);
+            updateHireBadge();
+            renderHireRequestsList();
+
+            await syncBackendState({ hire_request: entry });
+
+            document.getElementById("hireStatusMsg").style.color = "#4ade80";
+            document.getElementById("hireStatusMsg").innerText = "የቅጥር ጥያቄዎ ለ " + selectedExpert + " ተልኳል!";
+            document.getElementById("hirerContact").value = "";
+            document.getElementById("hireNote").value = "";
+        };
+
+        function attachHireButtons() {
+            document.querySelectorAll(".hire-btn").forEach(function(btn) {
+                if (btn.dataset.hireBound) return;
+                btn.dataset.hireBound = "1";
+                btn.addEventListener("click", function() {
+                    const card = btn.closest(".video-card") || btn.closest(".container") || document.body;
+                    const nameEl = card.querySelector("h3, h2");
+                    const skillEl = card.querySelector(".video-info p, #userEdu");
+                    window.openHireModal(
+                        nameEl ? nameEl.innerText.trim() : "ባለሙያ",
+                        skillEl ? skillEl.innerText.trim() : ""
+                    );
+                });
+            });
+        }
+
+        function renderSavedVideosFeed() {
+            const container = document.getElementById("dynamicFeedContainer");
+            if (!container) return;
+
+            const profileRaw = localStorage.getItem("userProfile") || localStorage.getItem("userData");
+            let profile = {};
+            if (profileRaw) {
+                try {
+                    profile = JSON.parse(profileRaw) || {};
+                } catch (e) {
+                    profile = {};
+                }
+            }
+
+            const singleRec = localStorage.getItem("recordedVideo");
+            const listA = JSON.parse(localStorage.getItem("ethioSkillFeed") || "[]");
+            const listB = JSON.parse(localStorage.getItem("allFeedVideos") || "[]");
+            const combined = [].concat(
+                Array.isArray(listA) ? listA : [],
+                Array.isArray(listB) ? listB : []
+            );
+
+            const items = [];
+            if (singleRec) {
+                items.push({
+                    name: profile.name || "የተቀረጸ መገለጫ",
+                    role: profile.education || profile.edu || profile.skill || "Video Profile",
+                    video: singleRec,
+                    time: "አሁን የተቀረጸ"
+                });
+            }
+            combined.forEach(function(entry) {
+                const videoSrc = entry && (entry.video || entry.videoUrl || entry.url);
+                if (entry && videoSrc) {
+                    items.push({
+                        name: entry.name || entry.username || entry.source || profile.name || "ባለሙያ",
+                        role: entry.education || entry.edu || entry.skill || entry.bio || "EthioSkill Creator",
+                        video: videoSrc,
+                        time: entry.time || ""
+                    });
+                }
+            });
+
+            if (items.length === 0) {
+                container.innerHTML = "<p style='color:#cbd5e1;'>እስካሁን በ localStorage የተቀመጠ ተጨማሪ ቪዲዮ የለም።</p>";
+                attachHireButtons();
+                return;
+            }
+
+            container.innerHTML = items.map(function(v) {
+                const safeName = String(v.name).replace(/"/g, "&quot;");
+                const safeRole = String(v.role).replace(/"/g, "&quot;");
+                return (
+                    "<div class='video-card' style='max-width: 600px; margin: 0 auto;'>" +
+                        "<h3 style='color:#ffcc00; margin-top:0;'>" + v.name + "</h3>" +
+                        "<p style='margin:6px 0 12px 0;'>" + v.role + "</p>" +
+                        "<video src='" + v.video + "' controls playsinline></video>" +
+                        (v.time ? "<p style='font-size:12px; color:#cbd5e1; margin:0 0 12px 0;'>ጊዜ፦ " + v.time + "</p>" : "") +
+                        "<button type='button' class='hire-btn' onclick='openHireModal(\"" + safeName + "\", \"" + safeRole + "\")'>Hire Me</button>" +
+                    "</div>"
+                );
+            }).join("");
+
+            attachHireButtons();
+        }
+
+        async function initFeed() {
+            renderSavedVideosFeed();
+            attachHireButtons();
+            updateHireBadge();
+            renderHireRequestsList();
+
+            const remoteState = await loadBackendState();
+            if (remoteState && Array.isArray(remoteState.hire_requests)) {
+                saveLocalHireRequests(remoteState.hire_requests);
+                updateHireBadge();
+                renderHireRequestsList();
+            }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initFeed);
+        } else {
+            initFeed();
+        }
+    </script>
+
+    <!-- EthioSkill Own Smart Local AI Assistant (No External API) -->
+    <div id="ethioOwnAiBox" style="display:none; position:fixed; bottom:90px; right:16px; width:310px; max-width:calc(100vw - 32px); background:#0f172a; color:#f8fafc; border:1px solid #ffcc00; border-radius:14px; overflow:hidden; z-index:2200; box-shadow:0 10px 25px rgba(0,0,0,0.6); font-family:Arial,sans-serif; text-align:left;">
+        <div style="background:#ffcc00; color:#1a1a2e; padding:10px 14px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+            <span>🤖 EthioSkill AI</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" id="ethioClearAiBtn" style="background:rgba(26,26,46,0.15); border:none; color:#1a1a2e; font-size:11px; padding:2px 7px; border-radius:5px; cursor:pointer; font-weight:bold;">አጽዳ</button>
+                <button type="button" id="ethioCloseAiBtn" style="background:none; border:none; color:#1a1a2e; font-size:16px; padding:0 4px; cursor:pointer; font-weight:bold;">✕</button>
+            </div>
+        </div>
+        <div id="ethioAiLog" style="height:220px; overflow-y:auto; padding:12px; font-size:12px; line-height:1.5;">
+            <p style="margin:0 0 8px 0; color:#ffcc00;"><b>AI:</b> ሰላም! ስለ ክህሎት ቪዲዮ ቀረጻ፣ ስለ ፖርትፎሊዮ ወይም ስለ ሥራ/ቅጥር (Hire Me) ልረዳህ እችላለሁ።</p>
+        </div>
+        <div style="display:flex; border-top:1px solid #1e293b; padding:6px; gap:6px; background:#020617;">
+            <input id="ethioAiField" type="text" placeholder="ጥያቄ ይጻፉ..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:12px; outline:none;">
+            <button type="button" id="ethioSendAiBtn" style="padding:8px 12px; border-radius:8px; font-size:12px; background:#ffcc00; color:#1a1a2e; border:none; cursor:pointer; font-weight:bold;">ላክ</button>
+        </div>
+    </div>
+
+    <button type="button" id="ethioToggleAiBtn" title="EthioSkill AI" style="position:fixed; bottom:24px; right:16px; width:52px; height:52px; border-radius:50%; padding:0; font-size:22px; background:#ffcc00; color:#1a1a2e; border:none; cursor:pointer; z-index:2100; box-shadow:0 6px 16px rgba(0,0,0,0.45);">🤖</button>
+
+    <script>
+        (function() {
+            const toggleBtn = document.getElementById("ethioToggleAiBtn");
+            const closeBtn = document.getElementById("ethioCloseAiBtn");
+            const clearBtn = document.getElementById("ethioClearAiBtn");
+            const box = document.getElementById("ethioOwnAiBox");
+            const sendBtn = document.getElementById("ethioSendAiBtn");
+            const field = document.getElementById("ethioAiField");
+            const log = document.getElementById("ethioAiLog");
+            const MEMORY_KEY = "ethioSkillOwnAiChat";
+
+            if (!toggleBtn || !box || !log) return;
+
+            function saveChat() {
+                localStorage.setItem(MEMORY_KEY, log.innerHTML);
+            }
+
+            function loadChat() {
+                const saved = localStorage.getItem(MEMORY_KEY);
+                if (saved && saved.trim()) {
+                    log.innerHTML = saved;
+                    log.scrollTop = log.scrollHeight;
+                }
+            }
+
+            loadChat();
+
+            toggleBtn.addEventListener("click", function() {
+                box.style.display = box.style.display === "none" ? "block" : "none";
+                if (box.style.display === "block") {
+                    log.scrollTop = log.scrollHeight;
+                }
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", function() {
+                    box.style.display = "none";
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener("click", function() {
+                    log.innerHTML = '<p style="margin:0 0 8px 0; color:#ffcc00;"><b>AI:</b> ሰላም! ቻቱ ተጸድቷል—አዲስ ጥያቄ ጠይቀኝ።</p>';
+                    localStorage.removeItem(MEMORY_KEY);
+                });
+            }
+
+            function addMessage(sender, text, color) {
+                const p = document.createElement("p");
+                p.style.margin = "0 0 8px 0";
+                if (color) p.style.color = color;
+                p.innerHTML = "<b>" + sender + ":</b> " + text;
+                log.appendChild(p);
+                log.scrollTop = log.scrollHeight;
+                saveChat();
+            }
+
+            function generateOwnAiReply(question) {
+                const q = question.toLowerCase();
+
+                if (q.includes("ሰላም") || q.includes("hi") || q.includes("hello") || q.includes("ጤና")) {
+                    return "ሰላም! የ EthioSkill የራሱ AI ረዳት ነኝ። ስለ ክህሎት ቪዲዮ ቀረጻ፣ ስለ ፖርትፎሊዮ ወይም ስለ ቅጥር (Hire Me) ልረዳህ እችላለሁ።";
+                }
+                if (q.includes("ቪዲዮ") || q.includes("video") || q.includes("ቀረጽ") || q.includes("record") || q.includes("30")) {
+                    return "ጥሩ የክህሎት ቪዲዮ (30–60 ሰከንድ)፦ 1) ስምህንና ዋና ክህሎትህን በአጭሩ ተናገር፣ 2) የሠራኸውን ናሙና ወይም ውጤት አሳይ፣ 3) ምን ዓይነት ሥራ ወይም ፕሮጀክት እንደምትፈልግ ግልጽ አድርግ።";
+                }
+                if (q.includes("ዲዛይን") || q.includes("design") || q.includes("ግራፊክ") || q.includes("graphic") || q.includes("ኤዲት") || q.includes("edit")) {
+                    return "ለዲዛይን ወይም ለቪዲዮ ኤዲቲንግ ቪዲዮ፦ የሠራሃቸውን ናሙናዎች በግልጽ በማሳየት የምትጠቀምባቸውን ፕሮግራሞች፣ የሥራ ፍጥነትህን እና እንዴት ማግኘት እንደሚቻል ጥቀስ።";
+                }
+                if (q.includes("ሥራ") || q.includes("ስራ") || q.includes("job") || q.includes("work") || q.includes("hire") || q.includes("ቅጥር")) {
+                    return "ቀጣሪዎች ቪዲዮህን ካዩ በኋላ 'Hire Me' በመጫን ስልክ/ኢሜይል እና የሥራ መልዕክት ይልካሉ። ክህሎትህንና የትምህርት/ልምድ መረጃህን ግልጽ ማድረግ እድልህን ይጨምራል።";
+                }
+                if (q.includes("ፕሮፋይል") || q.includes("profile") || q.includes("ፖርትፎሊዮ") || q.includes("portfolio")) {
+                    return "ጠንካራ ፕሮፋይል ግልጽ ስም፣ ትክክለኛ የክህሎት/ትምህርት መረጃ እና በተግባር ያሳየኸውን ክህሎት ቪዲዮ ይይዛል።";
+                }
+                if (q.includes("አመሰግናለሁ") || q.includes("thank") || q.includes("እሺ") || q.includes("ok")) {
+                    return "በጣም አመሰግናለሁ! ሌላ ልረዳህ የምችለው ነገር ካለ ጠይቀኝ።";
+                }
+                return "ጥሩ ጥያቄ ነው! ስለ ክህሎት ቪዲዮ ቀረጻ፣ ስለ ፖርትፎሊዮ፣ ወይም ስለ Hire Me የበለጠ ማብራሪያ ብትጠይቀኝ በደስታ እረዳሃለሁ።";
+            }
+
+            function handleSend() {
+                if (!field) return;
+                const text = field.value.trim();
+                if (!text) return;
+                addMessage("አንተ", text, "#e2e8f0");
+                field.value = "";
+                const reply = generateOwnAiReply(text);
+                addMessage("AI", reply, "#ffcc00");
+            }
+
+            if (sendBtn) {
+                sendBtn.addEventListener("click", handleSend);
+            }
+            if (field) {
+                field.addEventListener("keydown", function(e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSend();
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

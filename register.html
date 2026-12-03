@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <title>EthioSkill | ተቀላቀል - Join Us</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; max-width: 600px; }
+        h1 { color: #0a66c2; margin-bottom: 10px; }
+        .options { display: flex; gap: 20px; margin-top: 30px; }
+        .option-card { border: 2px solid #ddd; padding: 20px; border-radius: 10px; cursor: pointer; flex: 1; transition: 0.3s; position: relative; }
+        .option-card:hover { border-color: #0a66c2; background: #f7faff; }
+        .option-card input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
+        .icon { font-size: 50px; display: block; margin-bottom: 15px; }
+        .btn-next { background: #0a66c2; color: white; border: none; padding: 15px 30px; border-radius: 30px; margin-top: 30px; cursor: pointer; font-size: 18px; width: 100%; font-weight: bold; }
+        .btn-next:hover { background: #004182; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>እንኳን ደህና መጡ!</h1>
+        <p>ቀጥሎ ምን ማድረግ ይፈልጋሉ? (What would you like to do next?)</p>
+       
+        <div class="options">
+            <a href="video-profile.html" style="text-decoration: none; color: inherit; flex: 1;">
+              <label class="option-card">
+                <input type="radio" name="role" value="worker">
+                <span class="icon">👨‍💻</span>
+                <h3>ስራ መፈለግ</h3>
+                <p>I want to Work</p>
+              </label>
+            </a>
+    
+            <a href="feed.html" style="text-decoration: none; color: inherit; flex: 1;">
+              <label class="option-card">
+                <input type="radio" name="role" value="hiring">
+                <span class="icon">🏢</span>
+                <h3>ባለሙያ መቅጠር</h3>
+                <p>I want to Hire</p>
+              </label>
+            </a>
+          </div>
+
+            <button type="button" id="continueBtn" class="btn-next">ቀጥል / Continue</button>
+    </div>
+    <script>
+      document.getElementById('continueBtn').addEventListener('click', function() {
+          // የትኛው ምርጫ እንደተመረጠ ቼክ ያደርጋል
+          const selectedRole = document.querySelector('input[name="role"]:checked');
+  
+          if (selectedRole) {
+              if (selectedRole.value === 'worker') {
+                  // ሰራተኛ ከሆነ ወደ profile
+                  window.location.href = 'video-profile.html';
+              } else if (selectedRole.value === 'hiring') {
+                  // አሰሪ ከሆነ ወደ feed
+                  window.location.href = 'feed.html';
+              }
+          } else {
+              // ምንም ካልተመረጠ ማስጠንቀቂያ ይሰጣል
+              alert('እባክዎ መጀመሪያ አንዱን ምርጫ ይምረጡ!');
+          }
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EthioSkill | Connect & Hire</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f8f9fa; color: #333; line-height: 1.6; }
+
+        /* Navigation */
+        nav { background: #fff; padding: 15px 8%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .logo { color: #0073b1; font-size: 28px; font-weight: bold; text-decoration: none; }
+        .nav-links a { margin-left: 20px; text-decoration: none; color: #555; font-weight: 600; font-size: 15px; }
+        .nav-links a:hover { color: #0073b1; }
+        .btn-join { background: #0073b1; color: white !important; padding: 10px 25px; border-radius: 50px; transition: 0.3s; }
+        .btn-join:hover { background: #005582; }
+
+        /* Hero Section */
+        .hero { padding: 80px 8%; display: flex; align-items: center; gap: 40px; background: white; }
+        .hero-content { flex: 1; }
+        .hero-content h1 { font-size: 42px; color: #2c3e50; margin-bottom: 20px; }
+        .hero-content p { font-size: 20px; color: #666; margin-bottom: 30px; }
+
+        /* Video Interview Section */
+        .video-feature { padding: 60px 8%; background: #e9ecef; text-align: center; }
+        .video-feature h2 { color: #0073b1; margin-bottom: 20px; font-size: 32px; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px; }
+        .feature-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .feature-cta { display: inline-block; margin-top: 14px; background: #0073b1; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .feature-cta:hover { background: #005582; }
+
+        /* Language Switcher Style */
+        .lang-text { font-size: 0.9em; color: #0073b1; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">EthioSkill</a>
+        <div class="nav-links">
+            <a href="feed.html">Find Jobs / ስራ ፈልግ</a>
+            <a href="video-profile.html">Post a Job / ስራ ልቀቅ</a>
+            <a href="register.html" class="btn-join">Join Now / አሁኑኑ ተቀላቀል</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Welcome to the Future of Ethiopian Freelancing</h1>
+            <p>The first platform with built-in <b>Video Interview</b> features. Connect, Interview, and Hire in one place.</p>
+            <hr style="margin-bottom: 20px; border: 0; border-top: 1px solid #eee;">
+            <h1>እንኳን ወደ ኢትዮ-Skill በሰላም መጡ</h1>
+            <p>የቪዲዮ ኢንተርቪው ሲስተም ያለው የመጀመሪያው የኢትዮጵያ የስራ መድረክ። በአንድ ቦታ ይገናኙ፣ ኢንተርቪው ያድርጉ፣ ይቀጥሩ።</p>
+        </div>
+    </section>
+
+    <section class="video-feature">
+        <h2>Our Core Features / ዋና ዋና አገልግሎቶች</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>📹 Live Video Interview</h3>
+                <p>No need for Zoom or Skype. Conduct professional interviews directly on EthioSkill.</p>
+                <p class="lang-text">በቀጥታ በድረ-ገጹ ላይ የቪዲዮ ኢንተርቪው ያድርጉ።</p>
+            </div>
+            <div class="feature-card">
+                <h3>🛡️ Secure Payment</h3>
+                <p>Safe and reliable escrow payment system for both parties.</p>
+                <p class="lang-text">አስተማማኝ እና ደህንነቱ የተጠበቀ የክፍያ ስርዓት።</p>
+            </div>
+            <div class="feature-card">
+                <h3>🚀 Skill Showcase</h3>
+                <p>Create a stunning video profile to stand out from the crowd.</p>
+                <p class="lang-text">በቪዲዮ የታገዘ ፕሮፋይል በመስራት ችሎታዎን ያስውቁ።</p>
+                <a class="feature-cta" href="video-profile.html">Create Video Profile</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.querySelectorAll('.feature-cta').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const name = prompt("እባክህ ስምህን አስገባ፦");
+                if (name && name.trim()) {
+                    const cleanName = name.trim();
+                    localStorage.setItem('userName', cleanName);
+
+                    const existingRaw = localStorage.getItem('userProfile');
+                    const existing = existingRaw ? JSON.parse(existingRaw) : {};
+                    existing.name = cleanName;
+                    localStorage.setItem('userProfile', JSON.stringify(existing));
+                }
+                window.location.href = 'video-profile.html';
+            });
+        });
+    </script>
+</body>
+</html>

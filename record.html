@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Style Recorder</title>
+
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+    }
+
+    video {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+
+    #status {
+      position: absolute;
+      top: 35px;
+      width: 100%;
+      text-align: center;
+      color: #fff;
+      z-index: 20;
+      font-size: 14px;
+      text-shadow: 1px 1px 5px #000;
+    }
+
+    /* Bottom menu */
+    .bottom-nav {
+      position: absolute;
+      bottom: 110px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      color: rgba(255,255,255,0.6);
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 20;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    /* Side icons */
+    .side-icons {
+      position: absolute;
+      right: 15px;
+      bottom: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      z-index: 20;
+    }
+
+    .icon {
+      color: white;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    /* Record button */
+    .controls-wrapper {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .record-outer {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .record-inner {
+      width: 60px;
+      height: 60px;
+      background: #fe2c55;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .recording .record-inner {
+      border-radius: 10px;
+      transform: scale(0.6);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="status">Record ቁልፉን ይጫኑ – ካሜራ ፍቃድ ይጠየቃል</div>
+
+  <video id="preview" autoplay muted playsinline></video>
+
+  <div class="side-icons">
+    <div class="icon">❤️</div>
+    <div class="icon">💬</div>
+    <div class="icon">🔗</div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item">Connect</div>
+    <div class="nav-item active">Video</div>
+    <div class="nav-item">Live</div>
+    <div class="nav-item">Apply</div>
+    <div class="nav-item">Akum</div>
+  </div>
+
+  <div class="controls-wrapper">
+    <div id="recordBtn" class="record-outer">
+      <div class="record-inner"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const video = document.getElementById("preview");
+const recordBtn = document.getElementById("recordBtn");
+const status = document.getElementById("status");
+
+let stream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+
+/* Camera init – USER CLICK REQUIRED */
+async function initCamera() {
+  try {
+    status.innerText = "የካሜራ ፍቃድ እየተጠየቀ ነው...";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: true
+    });
+
+    video.srcObject = stream;
+
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      const blob = new Blob(recordedChunks, { type: "video/webm" });
+      status.innerText = "ቪዲዮው እየተጫነ ነው...";
+      await uploadVideo(blob);
+    };
+
+    status.innerText = "Recording ለመጀመር ይጫኑ 🔴";
+    return true;
+
+  } catch (err) {
+    status.innerText = "❌ የካሜራ ፍቃድ አልተሰጠም";
+    console.error(err);
+    return false;
+  }
+}
+
+/* Record button logic */
+recordBtn.onclick = async () => {
+
+  if (!stream) {
+    const ok = await initCamera();
+    if (!ok) return;
+  }
+
+  if (!isRecording) {
+    recordedChunks = [];
+    mediaRecorder.start();
+    isRecording = true;
+    recordBtn.classList.add("recording");
+    status.innerText = "እየቀዳ ነው... 🔴";
+  } else {
+    mediaRecorder.stop();
+    isRecording = false;
+    recordBtn.classList.remove("recording");
+    status.innerText = "ተጠናቀቀ!";
+  }
+};
+
+/* Upload to Cloudinary */
+async function uploadVideo(blob) {
+  const formData = new FormData();
+  formData.append("file", blob);
+  formData.append("upload_preset", "ethioskill_preset");
+
+  try {
+    const res = await fetch(
+      "https://api.cloudinary.com/v1_1/dcemr1jgc/video/upload",
+      { method: "POST", body: formData }
+    );
+
+    const data = await res.json();
+    if (data.secure_url) {
+      status.innerText = "ተጭኖ አልቋል ✅";
+      alert("ቪዲዮው ተጭኗል!");
+    }
+  } catch {
+    status.innerText = "❌ መጫን አልተቻለም";
+  }
+}
+</script>
+
+</body>
+</html>
