@@ -724,5 +724,426 @@
             }
         })();
     </script>
+<!-- ===== ETHIOSKILL FULL FEED SYNC (INTERVIEW, PAYMENT, REGISTER & HIRING) ===== -->
+<script>
+  (function () {
+    var ES_FEED_KEY = "ethioskill_all_feed_records_v2";
+
+    function esGetAllRecords() {
+      try {
+        var data = localStorage.getItem(ES_FEED_KEY);
+        return data ? JSON.parse(data) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function esSaveAllRecords(items) {
+      try {
+        localStorage.setItem(ES_FEED_KEY, JSON.stringify(items));
+      } catch (err) {}
+    }
+
+    function esAddToFeed(category, heading, bodyText) {
+      var list = esGetAllRecords();
+      list.unshift({
+        id: "ES-" + Date.now().toString().slice(-6) + "-" + Math.floor(Math.random() * 90 + 10),
+        category: category,
+        heading: heading,
+        bodyText: bodyText,
+        time: new Date().toLocaleString()
+      });
+      esSaveAllRecords(list);
+    }
+
+    function esNavigateToFeed() {
+      setTimeout(function () {
+        var loc = window.location.href;
+        if (loc.indexOf("/") !== -1) {
+          var base = loc.substring(0, loc.lastIndexOf("/") + 1);
+          window.location.href = base + "feed.html";
+        } else {
+          window.location.href = "feed.html";
+        }
+      }, 400);
+    }
+
+    // 1. Registration -> Save & Go to feed.html
+    var prevReg = window.esHubRegisterUser;
+    if (typeof prevReg === "function") {
+      window.esHubRegisterUser = function () {
+        prevReg.apply(this, arguments);
+        var name = (document.getElementById("esHubRegName")?.value || "").trim();
+        var phone = (document.getElementById("esHubRegPhone")?.value || "").trim();
+        var age = (document.getElementById("esHubRegAge")?.value || "").trim();
+        var role = document.getElementById("esHubRegRole")?.value || "";
+        var city = (document.getElementById("esHubRegCity")?.value || "").trim();
+        var skill = (document.getElementById("esHubRegSkill")?.value || "").trim();
+        if (name && phone && age) {
+          esAddToFeed(
+            "ምዝገባ (Registration)",
+            name + " — " + role,
+            "ስልክ: " + phone + " | እድሜ: " + age + " | ከተማ: " + (city || "ኢትዮጵያ") + " | ክህሎት: " + (skill || "አጠቃላይ")
+          );
+          esNavigateToFeed();
+        }
+      };
+    }
+
+    // 2. Hiring -> Save & Go to feed.html
+    var prevHire = window.esHubSaveHiring;
+    if (typeof prevHire === "function") {
+      window.esHubSaveHiring = function () {
+        prevHire.apply(this, arguments);
+        var worker = (document.getElementById("esHubHireWorker")?.value || "").trim();
+        var client = (document.getElementById("esHubHireClient")?.value || "").trim();
+        var jobTitle = (document.getElementById("esHubHireTitle")?.value || "").trim();
+        var salary = (document.getElementById("esHubHireSalary")?.value || "").trim();
+        var startDate = (document.getElementById("esHubHireDate")?.value || "").trim();
+        var terms = (document.getElementById("esHubHireTerms")?.value || "").trim();
+        if (worker && client && jobTitle && salary && startDate) {
+          esAddToFeed(
+            "ቅጥር እና ስምምነት (Hiring)",
+            client + " → " + worker + " (" + jobTitle + ")",
+            "ክፍያ: " + salary + " ETB | የመጀመሪያ ቀን: " + startDate + (terms ? " | ውል: " + terms : "")
+          );
+          esNavigateToFeed();
+        }
+      };
+    }
+
+    // 3. Payment Account & Escrow -> Save & Go to feed.html
+    var prevPay = window.esHubSaveAccount;
+    if (typeof prevPay === "function") {
+      window.esHubSaveAccount = function () {
+        prevPay.apply(this, arguments);
+        var accType = document.getElementById("esHubPayType")?.value || "";
+        var holder = (document.getElementById("esHubPayHolder")?.value || "").trim();
+        var amount = (document.getElementById("esHubEscrowEtb")?.value || "").trim();
+        var details = accType === "Direct Bank Account"
+          ? ((document.getElementById("esHubBankSelect")?.value || "") + " - አካውንት: " + (document.getElementById("esHubBankAccNo")?.value || ""))
+          : ((document.getElementById("esHubMobileService")?.value || "") + " - ስልክ: " + (document.getElementById("esHubMobilePhone")?.value || ""));
+        if (holder) {
+          esAddToFeed(
+            "የክፍያ አካውንት & Escrow (Payment)",
+            holder + " (" + accType + ")",
+            details + (amount ? " | Escrow መጠን: " + amount + " ETB" : "")
+          );
+          esNavigateToFeed();
+        }
+      };
+    }
+
+    // 4. Interview & Candidate Credentials -> Save & Go to feed.html
+    var prevCreds = window.esHubSaveCredentials;
+    if (typeof prevCreds === "function") {
+      window.esHubSaveCredentials = function () {
+        prevCreds.apply(this, arguments);
+        var room = (document.getElementById("esHubRoomInput")?.value || "").trim() || "Room";
+        var cand = (document.getElementById("esHubCandidateInput")?.value || "").trim() || "ተቀጣሪ";
+        var level = document.getElementById("esHubEduLevel")?.value || "";
+        var field = (document.getElementById("esHubEduField")?.value || "").trim();
+        var link = (document.getElementById("esHubEduLink")?.value || "").trim();
+        var notes = (document.getElementById("esHubEduNotes")?.value || "").trim();
+        esAddToFeed(
+          "Video Interview & ማስረጃ (Interview)",
+          cand + " — " + level + " (Room: " + room + ")",
+          (field ? "መስክ/ተቋም: " + field : "") +
+          (link ? " | Link: " + link : "") +
+          (notes ? " | ማስታወሻ: " + notes : "")
+        );
+        esNavigateToFeed();
+      };
+    }
+
+    // Also record when joining a video room
+    var prevJoin = window.esHubJoinRoom;
+    if (typeof prevJoin === "function") {
+      window.esHubJoinRoom = function () {
+        prevJoin.apply(this, arguments);
+        var room = (document.getElementById("esHubRoomInput")?.value || "").trim();
+        var cand = (document.getElementById("esHubCandidateInput")?.value || "").trim() || "ተቀጣሪ";
+        if (room) {
+          esAddToFeed(
+            "Video Interview Room",
+            "Room: " + room + " (" + cand + ")",
+            "የቀጥታ ቪዲዮ Interview ክፍል ተከፍቷል፡ https://meet.jit.si/" + encodeURIComponent(room)
+          );
+        }
+      };
+    }
+
+    // Render all saved records whenever on feed.html
+    function esShowFeedRecords() {
+      var path = window.location.pathname.toLowerCase();
+      if (path.indexOf("feed.html") === -1) return;
+      if (document.getElementById("esAllFeedBox")) return;
+
+      var records = esGetAllRecords();
+      var box = document.createElement("div");
+      box.id = "esAllFeedBox";
+      box.style.cssText = "max-width:940px;margin:20px auto;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a;font-family:inherit;";
+
+      var out = "<h3 style='margin:0 0 10px 0;'>📌 በ Feed ውስጥ የተቀመጡ መረጃዎች (ምዝገባ፣ ቅጥር፣ የክፍያ አካውንት እና Interview)</h3>";
+      if (!records.length) {
+        out += "<p style='margin:0;color:#475569;font-size:14px;'>እስካሁን በ feed ውስጥ የተቀመጠ መረጃ የለም።</p>";
+      } else {
+        records.forEach(function (r) {
+          out += "<div style='background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;'>" +
+            "<strong>[" + r.category + "]</strong> " + r.heading +
+            "<div style='color:#334155;margin-top:4px;'>" + r.bodyText + "</div>" +
+            "<div style='color:#64748b;font-size:11px;margin-top:4px;'>ID: " + r.id + " | ጊዜ: " + r.time + "</div>" +
+            "</div>";
+        });
+      }
+      box.innerHTML = out;
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", esShowFeedRecords);
+    } else {
+      esShowFeedRecords();
+    }
+  })();
+</script>
+<!-- ===== END ETHIOSKILL FULL FEED SYNC ===== -->
+<!-- ===== ETHIOSKILL GUARANTEED FEED SAVE & VIEW ===== -->
+<script>
+  (function () {
+    var KEY = "ethioskill_feed_records_final";
+
+    function loadList() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveList(arr) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function addRecord(kind, title, info) {
+      var list = loadList();
+      list.unshift({
+        kind: kind,
+        title: title,
+        info: info,
+        time: new Date().toLocaleString()
+      });
+      saveList(list);
+    }
+
+    function goFeedNow() {
+      var href = window.location.href;
+      var target = href.indexOf("/") !== -1
+        ? href.substring(0, href.lastIndexOf("/") + 1) + "feed.html"
+        : "feed.html";
+      window.location.assign(target);
+    }
+
+    // Intercept any button click inside the hub modal so every save/register/hire/payment/interview goes to feed.html
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn) return;
+      var modal = document.getElementById("esHubModalBackdrop") || document.getElementById("ethioskillHubModal");
+      if (!modal || !modal.contains(btn)) return;
+
+      var label = (btn.textContent || "").trim();
+
+      if (label.indexOf("ምዝገባ አጠናቅቅ") !== -1) {
+        var n = (document.getElementById("esHubRegName")?.value || "").trim();
+        var p = (document.getElementById("esHubRegPhone")?.value || "").trim();
+        var a = (document.getElementById("esHubRegAge")?.value || "").trim();
+        var r = document.getElementById("esHubRegRole")?.value || "";
+        var c = (document.getElementById("esHubRegCity")?.value || "").trim();
+        var s = (document.getElementById("esHubRegSkill")?.value || "").trim();
+        if (n && p && a) {
+          addRecord("ምዝገባ", n + " (" + r + ")", "ስልክ: " + p + " | እድሜ: " + a + " | ከተማ: " + (c || "-") + " | ሙያ: " + (s || "-"));
+          goFeedNow();
+        }
+      }
+
+      if (label.indexOf("ቅጥር መዝግብ") !== -1) {
+        var w = (document.getElementById("esHubHireWorker")?.value || "").trim();
+        var cl = (document.getElementById("esHubHireClient")?.value || "").trim();
+        var jt = (document.getElementById("esHubHireTitle")?.value || "").trim();
+        var sal = (document.getElementById("esHubHireSalary")?.value || "").trim();
+        var sd = (document.getElementById("esHubHireDate")?.value || "").trim();
+        var trm = (document.getElementById("esHubHireTerms")?.value || "").trim();
+        if (w && cl && jt && sal && sd) {
+          addRecord("ቅጥር", cl + " → " + w + " (" + jt + ")", "ክፍያ: " + sal + " ETB | ጅማሮ: " + sd + (trm ? " | ውል: " + trm : ""));
+          goFeedNow();
+        }
+      }
+
+      if (label.indexOf("አካውንት አስቀምጥ") !== -1) {
+        var at = document.getElementById("esHubPayType")?.value || "";
+        var h = (document.getElementById("esHubPayHolder")?.value || "").trim();
+        var amt = (document.getElementById("esHubEscrowEtb")?.value || "").trim();
+        var accDet = at === "Direct Bank Account"
+          ? ((document.getElementById("esHubBankSelect")?.value || "") + " - " + (document.getElementById("esHubBankAccNo")?.value || ""))
+          : ((document.getElementById("esHubMobileService")?.value || "") + " - " + (document.getElementById("esHubMobilePhone")?.value || ""));
+        if (h) {
+          addRecord("የክፍያ አካውንት", h + " (" + at + ")", accDet + (amt ? " | Escrow: " + amt + " ETB" : ""));
+          goFeedNow();
+        }
+      }
+
+      if (label.indexOf("ለቀጣሪው ማስረጃ አስቀምጥ") !== -1) {
+        var cand = (document.getElementById("esHubCandidateInput")?.value || "").trim() || "ተቀጣሪ";
+        var lvl = document.getElementById("esHubEduLevel")?.value || "";
+        var fld = (document.getElementById("esHubEduField")?.value || "").trim();
+        var lnk = (document.getElementById("esHubEduLink")?.value || "").trim();
+        var nts = (document.getElementById("esHubEduNotes")?.value || "").trim();
+        addRecord("ማስረጃ & Interview", cand + " — " + lvl, (fld ? "መስክ/ተቋም: " + fld : "") + (lnk ? " | Link: " + lnk : "") + (nts ? " | ማስታወሻ: " + nts : ""));
+        goFeedNow();
+      }
+    }, true);
+
+    function renderFeedPage() {
+      if (window.location.href.toLowerCase().indexOf("feed.html") === -1) return;
+      if (document.getElementById("esFeedFinalContainer")) return;
+
+      var items = loadList();
+      var wrap = document.createElement("section");
+      wrap.id = "esFeedFinalContainer";
+      wrap.style.cssText = "max-width:920px;margin:20px auto;padding:16px;border:2px solid #0b6efd;border-radius:12px;background:#ffffff;color:#0f172a;font-family:inherit;";
+
+      var out = "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;'>" +
+        "<h3 style='margin:0;'>📌 የተመዘገቡ መረጃዎች በ Feed ውስጥ (" + items.length + ")</h3>" +
+        "<a href='index.html' style='padding:6px 12px;background:#0b6efd;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;'>← ወደ Hub ተመለስ</a>" +
+        "</div>";
+
+      if (!items.length) {
+        out += "<p style='margin:0;color:#475569;font-size:14px;'>እስካሁን በ feed ውስጥ የተቀመጠ መረጃ የለም። በ index.html ላይ ምዝገባ፣ ቅጥር፣ የክፍያ አካውንት ወይም ማስረጃ ሲሞሉ እዚህ ይመጣል።</p>";
+      } else {
+        items.forEach(function (it) {
+          out += "<div style='border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;'>" +
+            "<strong>[" + it.kind + "]</strong> " + it.title +
+            "<div style='color:#334155;margin-top:4px;'>" + it.info + "</div>" +
+            "<div style='color:#64748b;font-size:11px;margin-top:4px;'>" + it.time + "</div>" +
+            "</div>";
+        });
+      }
+
+      wrap.innerHTML = out;
+      document.body.insertBefore(wrap, document.body.firstChild);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderFeedPage);
+    } else {
+      renderFeedPage();
+    }
+  })();
+</script>
+<!-- ===== END ETHIOSKILL GUARANTEED FEED SAVE & VIEW ===== -->
+<!-- ===== ETHIOSKILL DIRECT REGISTER TO FEED ===== -->
+<script>
+  (function () {
+    var STORE_KEY = "ethioskill_direct_feed_v3";
+
+    function readFeed() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFeed(arr) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function goToFeedPage() {
+      var loc = window.location.href;
+      var folder = loc.substring(0, loc.lastIndexOf("/") + 1);
+      window.location.href = folder + "feed.html";
+    }
+
+    function collectAndStoreRegistration() {
+      var name = (document.getElementById("esHubRegName")?.value || document.getElementById("esRegFullName")?.value || "").trim();
+      var phone = (document.getElementById("esHubRegPhone")?.value || document.getElementById("esRegPhone")?.value || "").trim();
+      var age = (document.getElementById("esHubRegAge")?.value || document.getElementById("esRegAge")?.value || "").trim();
+      var role = (document.getElementById("esHubRegRole")?.value || document.getElementById("esRegRole")?.value || "").trim();
+      var city = (document.getElementById("esHubRegCity")?.value || document.getElementById("esRegCity")?.value || "").trim();
+      var skill = (document.getElementById("esHubRegSkill")?.value || document.getElementById("esRegSkill")?.value || "").trim();
+
+      var list = readFeed();
+      list.unshift({
+        type: "ምዝገባ",
+        name: name || "ያልተሞላ ስም",
+        phone: phone || "-",
+        age: age || "-",
+        role: role || "-",
+        city: city || "-",
+        skill: skill || "-",
+        time: new Date().toLocaleString()
+      });
+      saveFeed(list);
+    }
+
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      while (el && el.tagName !== "BUTTON") {
+        el = el.parentElement;
+      }
+      if (!el) return;
+      var txt = (el.textContent || "").trim();
+      if (txt.indexOf("ምዝገባ አጠናቅቅ") !== -1) {
+        e.preventDefault();
+        e.stopPropagation();
+        collectAndStoreRegistration();
+        goToFeedPage();
+      }
+    }, true);
+
+    function drawFeedRecords() {
+      if (window.location.href.toLowerCase().indexOf("feed.html") === -1) return;
+      if (document.getElementById("esDirectFeedBoard")) return;
+
+      var list = readFeed();
+      var board = document.createElement("div");
+      board.id = "esDirectFeedBoard";
+      board.style.cssText = "max-width:900px;margin:20px auto;padding:16px;border:2px solid #0b6efd;border-radius:12px;background:#ffffff;color:#0f172a;font-family:sans-serif;";
+
+      var html = "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;'>" +
+        "<h3 style='margin:0;'>📌 በ Feed የተቀመጡ የምዝገባ መረጃዎች (" + list.length + ")</h3>" +
+        "<a href='index.html' style='padding:7px 12px;background:#0b6efd;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;'>ወደ index.html ተመለስ</a>" +
+        "</div>";
+
+      if (!list.length) {
+        html += "<p style='margin:0;color:#475569;'>እስካሁን በ feed የተቀመጠ ምዝገባ የለም።</p>";
+      } else {
+        list.forEach(function (item) {
+          html += "<div style='padding:10px 12px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:13px;'>" +
+            "<strong>[" + item.type + "] " + item.name + "</strong>" +
+            "<div style='margin-top:4px;color:#334155;'>ስልክ: " + item.phone + " | እድሜ: " + item.age + " | ሚና: " + item.role + " | ከተማ: " + item.city + " | ክህሎት: " + item.skill + "</div>" +
+            "<div style='margin-top:4px;color:#64748b;font-size:11px;'>" + item.time + "</div>" +
+            "</div>";
+        });
+      }
+
+      board.innerHTML = html;
+      document.body.insertBefore(board, document.body.firstChild);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", drawFeedRecords);
+    } else {
+      drawFeedRecords();
+    }
+  })();
+</script>
+<!-- ===== END ETHIOSKILL DIRECT REGISTER TO FEED ===== -->
+<!-- ===== ETHIOSKILL PAYMENT & ALL RECORDS TO FEED ===== -->
+<script>
 </body>
 </html>
