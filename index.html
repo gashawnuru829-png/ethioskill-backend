@@ -98,5 +98,319 @@
             });
         });
     </script>
+<!-- ===== ADD-ON: LIVE VIDEO INTERVIEW & ESCROW PAYMENT ===== -->
+<style>
+  .es-addon-btn {
+    margin-top: 12px;
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #0d6efd;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .es-addon-btn:hover {
+    background: #0b5ed7;
+  }
+  .es-addon-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .es-addon-modal.open {
+    display: flex;
+  }
+  .es-addon-card {
+    background: #fff;
+    color: #111827;
+    width: 100%;
+    max-width: 620px;
+    border-radius: 14px;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  }
+  .es-addon-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .es-addon-close {
+    border: none;
+    background: #f3f4f6;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .es-addon-group {
+    margin-bottom: 12px;
+  }
+  .es-addon-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .es-addon-group input,
+  .es-addon-group select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  .es-addon-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .es-addon-btn-light {
+    padding: 9px 14px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    color: #111827;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .es-addon-room-frame {
+    width: 100%;
+    height: 320px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    margin-top: 12px;
+    display: none;
+  }
+  .es-addon-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+</style>
+
+<!-- Live Video Interview Modal -->
+<div id="esAddonInterviewModal" class="es-addon-modal">
+  <div class="es-addon-card">
+    <div class="es-addon-head">
+      <h3 style="margin:0;">🎥 Live Video Interview Room</h3>
+      <button type="button" class="es-addon-close" onclick="esCloseAddonModal('esAddonInterviewModal')">✕</button>
+    </div>
+
+    <div class="es-addon-group">
+      <label>የ Interview ክፍል ስም (Room ID)</label>
+      <input type="text" id="esRoomInput" placeholder="EthioSkill-Interview-101" />
+    </div>
+
+    <div class="es-addon-actions">
+      <button type="button" class="es-addon-btn" onclick="esJoinVideoRoom()">ቀጥታ ቪዲዮ ክፍል ክፈት (Join Room)</button>
+      <button type="button" class="es-addon-btn-light" onclick="esRandomRoom()">አዲስ Room ID ፍጠር</button>
+      <button type="button" class="es-addon-btn-light" onclick="esLeaveVideoRoom()">ክፍል ዝጋ</button>
+    </div>
+
+    <iframe
+      id="esVideoIframe"
+      class="es-addon-room-frame"
+      allow="camera; microphone; fullscreen; display-capture"
+      allowfullscreen>
+    </iframe>
+
+    <hr style="margin:16px 0; border:none; border-top:1px solid #e5e7eb;" />
+
+    <div class="es-addon-group">
+      <label>የቀጣሪ / የተቀጣሪ ስም</label>
+      <input type="text" id="esInterviewerName" placeholder="ለምሳሌ፡ selam / dawit" />
+    </div>
+    <div class="es-addon-group">
+      <label>የ Interview ቀን እና ሰዓት</label>
+      <input type="datetime-local" id="esInterviewDateTime" />
+    </div>
+    <button type="button" class="es-addon-btn" onclick="esSaveSchedule()">ቀጠሮ አስቀምጥ (Save Schedule)</button>
+
+    <div id="esInterviewOutput" class="es-addon-box">
+      ዝግጁ ነው፡ የቪዲዮ ክፍል መክፈት ወይም የ interview ቀጠሮ መመዝገብ ይችላሉ።
+    </div>
+  </div>
+</div>
+
+<!-- Secure Escrow Payment Modal -->
+<div id="esAddonPaymentModal" class="es-addon-modal">
+  <div class="es-addon-card">
+    <div class="es-addon-head">
+      <h3 style="margin:0;">🛡️ Secure Escrow Payment</h3>
+      <button type="button" class="es-addon-close" onclick="esCloseAddonModal('esAddonPaymentModal')">✕</button>
+    </div>
+
+    <div class="es-addon-group">
+      <label>የስራ / የፕሮጀክት ስም</label>
+      <input type="text" id="esEscrowProject" placeholder="ለምሳሌ፡ Mobile App UI / Video Editing" />
+    </div>
+    <div class="es-addon-group">
+      <label>ክፍያ መጠን (ETB)</label>
+      <input type="number" id="esEscrowAmount" placeholder="ለምሳሌ፡ 3000" min="1" />
+    </div>
+    <div class="es-addon-group">
+      <label>የመክፈያ መንገድ</label>
+      <select id="esEscrowGateway">
+        <option value="Telebirr Escrow">Telebirr (Escrow)</option>
+        <option value="CBE Birr Escrow">CBE Birr (Escrow)</option>
+        <option value="Chapa Escrow">Chapa (Card / Mobile Money)</option>
+      </select>
+    </div>
+
+    <div class="es-addon-actions">
+      <button type="button" class="es-addon-btn" onclick="esHoldEscrow()">ገንዘብ አስቀምጥ (Hold)</button>
+      <button type="button" class="es-addon-btn-light" onclick="esReleaseEscrow()">ክፍያ ልቀቅ (Release)</button>
+      <button type="button" class="es-addon-btn-light" onclick="esRefundEscrow()">ተመላሽ አድርግ (Refund)</button>
+    </div>
+
+    <div id="esPaymentOutput" class="es-addon-box">
+      Escrow ሁኔታ፡ ገንዘብ ገና አልተቀመጠም። ስራው እስኪጠናቀቅ በደህንነት ይጠበቃል።
+    </div>
+  </div>
+</div>
+
+<script>
+  let esCurrentEscrow = null;
+
+  function esOpenAddonModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+
+  function esCloseAddonModal(id) {
+    document.getElementById(id).classList.remove("open");
+    if (id === "esAddonInterviewModal") {
+      esLeaveVideoRoom();
+    }
+  }
+
+  function esRandomRoom() {
+    const code = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    document.getElementById("esRoomInput").value = code;
+    document.getElementById("esInterviewOutput").innerHTML =
+      "አዲስ Room ID ተፈጥሯል፡ <strong>" + code + "</strong>። አሁን <strong>Join Room</strong> ይጫኑ።";
+  }
+
+  function esJoinVideoRoom() {
+    const inputEl = document.getElementById("esRoomInput");
+    let roomName = (inputEl.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!roomName) {
+      roomName = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      inputEl.value = roomName;
+    }
+    const iframe = document.getElementById("esVideoIframe");
+    iframe.src = "https://meet.jit.si/" + encodeURIComponent(roomName);
+    iframe.style.display = "block";
+    document.getElementById("esInterviewOutput").innerHTML =
+      "🎥 ቀጥታ የቪዲዮ ክፍል ተከፍቷል፡ <strong>" + roomName + "</strong> (ካሜራ እና ማይክሮፎን ፍቃድ ይስጡ)።";
+  }
+
+  function esLeaveVideoRoom() {
+    const iframe = document.getElementById("esVideoIframe");
+    if (iframe) {
+      iframe.src = "";
+      iframe.style.display = "none";
+    }
+  }
+
+  function esSaveSchedule() {
+    const person = (document.getElementById("esInterviewerName").value || "").trim() || "ተሳታፊ";
+    const dt = document.getElementById("esInterviewDateTime").value;
+    const out = document.getElementById("esInterviewOutput");
+    if (!dt) {
+      out.innerHTML = "⚠️ እባክዎ የ interview ቀን እና ሰዓት ይምረጡ።";
+      return;
+    }
+    out.innerHTML =
+      "📅 ቀጠሮ ተመዝግቧል፡ <strong>" + person + "</strong> — <strong>" + new Date(dt).toLocaleString() + "</strong>።";
+  }
+
+  function esHoldEscrow() {
+    const project = (document.getElementById("esEscrowProject").value || "").trim() || "EthioSkill Project";
+    const amount = document.getElementById("esEscrowAmount").value;
+    const gateway = document.getElementById("esEscrowGateway").value;
+    const out = document.getElementById("esPaymentOutput");
+
+    if (!amount || Number(amount) <= 0) {
+      out.innerHTML = "⚠️ እባክዎ ትክክለኛ የ ETB መጠን ያስገቡ።";
+      return;
+    }
+
+    const refId = "ES-" + Date.now().toString().slice(-6);
+    esCurrentEscrow = { refId, project, amount, gateway, status: "HELD" };
+
+    out.innerHTML =
+      "🔒 በ Escrow ተይዟል (Ref: <strong>" + refId + "</strong>)<br/>" +
+      "ፕሮጀክት፡ <strong>" + project + "</strong> | መጠን፡ <strong>" + amount + " ETB</strong> | መንገድ፡ <strong>" + gateway + "</strong>";
+  }
+
+  function esReleaseEscrow() {
+    const out = document.getElementById("esPaymentOutput");
+    if (!esCurrentEscrow || esCurrentEscrow.status !== "HELD") {
+      out.innerHTML = "⚠️ ለመልቀቅ በመጀመሪያ ገንዘብ በ Escrow ይያዙ (Hold)።";
+      return;
+    }
+    esCurrentEscrow.status = "RELEASED";
+    out.innerHTML =
+      "✅ ክፍያ ተለቋል (Ref: <strong>" + esCurrentEscrow.refId + "</strong>)፡ " +
+      "<strong>" + esCurrentEscrow.amount + " ETB</strong> ለ <strong>" + esCurrentEscrow.project + "</strong> ተላልፏል።";
+  }
+
+  function esRefundEscrow() {
+    const out = document.getElementById("esPaymentOutput");
+    if (!esCurrentEscrow || esCurrentEscrow.status !== "HELD") {
+      out.innerHTML = "⚠️ ተመላሽ ለማድረግ በ Escrow የተያዘ ክፍያ ያስፈልጋል።";
+      return;
+    }
+    esCurrentEscrow.status = "REFUNDED";
+    out.innerHTML =
+      "↩️ ክፍያ ተመላሽ ሆኗል (Ref: <strong>" + esCurrentEscrow.refId + "</strong>)፡ " +
+      "<strong>" + esCurrentEscrow.amount + " ETB</strong> ተመልሷል።";
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    var nodes = document.querySelectorAll("div, section, article, li");
+    nodes.forEach(function (node) {
+      if (node.children.length <= 5 && node.innerText) {
+        var txt = node.innerText;
+        if (txt.indexOf("Live Video Interview") !== -1 && !node.querySelector("[data-es-open-interview]")) {
+          var b1 = document.createElement("button");
+          b1.type = "button";
+          b1.className = "es-addon-btn";
+          b1.setAttribute("data-es-open-interview", "true");
+          b1.textContent = "Start Video Interview";
+          b1.onclick = function () { esOpenAddonModal("esAddonInterviewModal"); };
+          node.appendChild(b1);
+        } else if (txt.indexOf("Secure Payment") !== -1 && !node.querySelector("[data-es-open-payment]")) {
+          var b2 = document.createElement("button");
+          b2.type = "button";
+          b2.className = "es-addon-btn";
+          b2.setAttribute("data-es-open-payment", "true");
+          b2.textContent = "Manage Escrow Payment";
+          b2.onclick = function () { esOpenAddonModal("esAddonPaymentModal"); };
+          node.appendChild(b2);
+        }
+      }
+    });
+  });
+</script>
+<!-- ===== END ADD-ON ===== -->
 </body>
 </html>
