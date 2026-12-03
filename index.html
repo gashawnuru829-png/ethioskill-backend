@@ -412,5 +412,1210 @@
   });
 </script>
 <!-- ===== END ADD-ON ===== -->
+<!-- ===== ETHIOSKILL COMPLETE INTERVIEW, REGISTRATION, HIRING & ESCROW SYSTEM ===== -->
+<style>
+  .ethioskill-pro-btn {
+    margin-top: 12px;
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #0b6efd;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+  }
+  .ethioskill-pro-btn:hover {
+    background: #0856c9;
+  }
+  .ethioskill-pro-btn-sec {
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .ethioskill-pro-btn-sec:hover {
+    background: #e2e8f0;
+  }
+  .ethioskill-pro-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.75);
+    z-index: 999999;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .ethioskill-pro-backdrop.active {
+    display: flex;
+  }
+  .ethioskill-pro-modal {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 720px;
+    border-radius: 14px;
+    padding: 20px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    font-family: inherit;
+  }
+  .ethioskill-pro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .ethioskill-pro-close {
+    border: none;
+    background: #f1f5f9;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .ethioskill-pro-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ethioskill-pro-tab {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ethioskill-pro-tab.active {
+    background: #0b6efd;
+    color: #ffffff;
+    border-color: #0b6efd;
+  }
+  .ethioskill-pro-panel {
+    display: none;
+  }
+  .ethioskill-pro-panel.active {
+    display: block;
+  }
+  .ethioskill-pro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .ethioskill-pro-field {
+    margin-bottom: 11px;
+  }
+  .ethioskill-pro-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1e293b;
+  }
+  .ethioskill-pro-field input,
+  .ethioskill-pro-field select,
+  .ethioskill-pro-field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .ethioskill-pro-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .ethioskill-pro-frame {
+    width: 100%;
+    height: 300px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: none;
+  }
+  .ethioskill-pro-summary {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .ethioskill-pro-card-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+</style>
+
+<!-- Main Hub Modal (Interview + Candidate Credential + Registration + Hiring + Payment Account) -->
+<div id="ethioskillHubModal" class="ethioskill-pro-backdrop" role="dialog" aria-modal="true">
+  <div class="ethioskill-pro-modal">
+    <div class="ethioskill-pro-header">
+      <h3 style="margin:0;">EthioSkill — Live Interview, Hiring &amp; Payment Hub</h3>
+      <button type="button" class="ethioskill-pro-close" onclick="esProCloseHub()">✕</button>
+    </div>
+
+    <div class="ethioskill-pro-tabs">
+      <button type="button" class="ethioskill-pro-tab active" data-tab="esTabInterview" onclick="esProSwitchTab('esTabInterview')">🎥 Video Interview &amp; ማስረጃ</button>
+      <button type="button" class="ethioskill-pro-tab" data-tab="esTabRegister" onclick="esProSwitchTab('esTabRegister')">📝 ምዝገባ (ስም፣ ስልክ፣ እድሜ)</button>
+      <button type="button" class="ethioskill-pro-tab" data-tab="esTabHiring" onclick="esProSwitchTab('esTabHiring')">🤝 ቅጥር እና ስምምነት</button>
+      <button type="button" class="ethioskill-pro-tab" data-tab="esTabPayment" onclick="esProSwitchTab('esTabPayment')">💳 የክፍያ አካውንት &amp; Escrow</button>
+    </div>
+
+    <!-- TAB 1: LIVE VIDEO INTERVIEW + DEGREE/MASTER CREDENTIALS FOR EMPLOYER -->
+    <div id="esTabInterview" class="ethioskill-pro-panel active">
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የ Interview ክፍል ስም (Room ID)</label>
+          <input type="text" id="esProRoomId" placeholder="EthioSkill-Room-01" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የተቀጣሪ (Candidate) ስም</label>
+          <input type="text" id="esProCandName" placeholder="ለምሳሌ፡ selamawit kebede" />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-actions">
+        <button type="button" class="ethioskill-pro-btn" onclick="esProOpenVideoRoom()">ቀጥታ ቪዲዮ ክፍል ክፈት</button>
+        <button type="button" class="ethioskill-pro-btn-sec" onclick="esProGenerateRoom()">አዲስ Room ፍጠር</button>
+        <button type="button" class="ethioskill-pro-btn-sec" onclick="esProCloseVideoRoom()">ቪዲዮ ዝጋ</button>
+      </div>
+
+      <iframe
+        id="esProVideoFrame"
+        class="ethioskill-pro-frame"
+        allow="camera; microphone; fullscreen; display-capture"
+        allowfullscreen>
+      </iframe>
+
+      <hr style="margin:14px 0; border:none; border-top:1px solid #e2e8f0;" />
+      <h4 style="margin:0 0 8px 0;">🎓 የተቀጣሪ የትምህርት ደረጃ እና ማስረጃ (ቀጣሪው እንዲመለከት)</h4>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የትምህርት ደረጃ (Education Level)</label>
+          <select id="esProEduLevel">
+            <option value="Certificate / TVET">Certificate / TVET</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Bachelor's Degree" selected>Bachelor's Degree (Degree)</option>
+            <option value="Master's Degree">Master's Degree (Master)</option>
+            <option value="PhD / Doctorate">PhD / Doctorate</option>
+          </select>
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የትምህርት መስክ / ዩኒቨርሲቲ</label>
+          <input type="text" id="esProEduField" placeholder="ለምሳሌ፡ Computer Science / AAU" />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የትምህርት ማስረጃ ፋይል (PDF / Image / Certificate)</label>
+          <input type="file" id="esProEduFile" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የማስረጃ Link (Google Drive / Portfolio)</label>
+          <input type="url" id="esProEduLink" placeholder="https://drive.google.com/..." />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-field">
+        <label>ተጨማሪ የክህሎት እና ልምድ ማስታወሻ</label>
+        <textarea id="esProEduNotes" rows="2" placeholder="የተሰሩ ፕሮጀክቶች፣ GPA ወይም የስራ ልምድ..."></textarea>
+      </div>
+
+      <button type="button" class="ethioskill-pro-btn" onclick="esProSaveCandidatePacket()">ለቀጣሪው ማስረጃ አስቀምጥ (Employer View)</button>
+
+      <div id="esProInterviewOutput" class="ethioskill-pro-summary">
+        ቀጣሪ እና ተቀጣሪ በቪዲዮ ሲገናኙ የተቀጣሪው የትምህርት ደረጃ (Degree / Master) እና ማስረጃ እዚህ ለቀጣሪው ይታያል።
+      </div>
+    </div>
+
+    <!-- TAB 2: FULL REGISTRATION (NAME, PHONE, AGE, ROLE) -->
+    <div id="esTabRegister" class="ethioskill-pro-panel">
+      <h4 style="margin:0 0 10px 0;">📝 የተጠቃሚ ምዝገባ (ስም፣ ስልክ ቁጥር፣ እድሜ እና ሙሉ መረጃ)</h4>
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>ሙሉ ስም (Full Name) *</label>
+          <input type="text" id="esRegFullName" placeholder="ለምሳሌ፡ Nuru Gashaw" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>ስልክ ቁጥር (Phone Number) *</label>
+          <input type="tel" id="esRegPhone" placeholder="+251 9XX XXX XXX" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>እድሜ (Age) *</label>
+          <input type="number" id="esRegAge" placeholder="ለምሳሌ፡ 24" min="15" max="90" />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>ሚና (Role)</label>
+          <select id="esRegRole">
+            <option value="ተቀጣሪ / Freelancer (Job Seeker)">ተቀጣሪ / Freelancer (ስራ ፈላጊ)</option>
+            <option value="ቀጣሪ / Employer (Client)">ቀጣሪ / Employer (ስራ ሰጪ)</option>
+          </select>
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>ከተማ / ክልል</label>
+          <input type="text" id="esRegCity" placeholder="ለምሳሌ፡ Hawassa / Addis Ababa" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>ዋና ሙያ / ክህሎት</label>
+          <input type="text" id="esRegSkill" placeholder="ለምሳሌ፡ Video Editor, Web Dev, Agribusiness" />
+        </div>
+      </div>
+
+      <button type="button" class="ethioskill-pro-btn" onclick="esProSubmitRegistration()">ምዝገባ አጠናቅቅ (Register)</button>
+
+      <div id="esProRegOutput" class="ethioskill-pro-summary">
+        እባክዎ ስም፣ ስልክ ቁጥር እና እድሜ በማስገባት ምዝገባውን ያጠናቅቁ።
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPLETE HIRING RECORD WHEN SOMEONE IS HIRED -->
+    <div id="esTabHiring" class="ethioskill-pro-panel">
+      <h4 style="margin:0 0 10px 0;">🤝 አንድ ሰው ስራ ሲቀጠር የሚያስፈልግ ሙሉ መረጃ</h4>
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የተቀጣሪው ሙሉ ስም *</label>
+          <input type="text" id="esHireWorkerName" placeholder="የተቀጣሪው ስም" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የቀጣሪው ስም / ድርጅት *</label>
+          <input type="text" id="esHireClientName" placeholder="ቀጣሪው ወይም ድርጅቱ" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የተቀጠረበት የስራ ርዕስ (Job Title) *</label>
+          <input type="text" id="esHireJobTitle" placeholder="ለምሳሌ፡ Video Editor / Full-Stack Developer" />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የተስማሙበት ክፍያ / ደመወዝ (ETB) *</label>
+          <input type="number" id="esHireSalary" placeholder="ለምሳሌ፡ 8500" min="1" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የስራ መጀመሪያ ቀን (Start Date) *</label>
+          <input type="date" id="esHireStartDate" />
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የስራ አይነት / ቆይታ</label>
+          <select id="esHireType">
+            <option value="Project-Based / Contract">Project-Based / Contract</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Full-Time">Full-Time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-field">
+        <label>የስራ ዝርዝር እና የስምምነት ውል (Deliverables &amp; Terms)</label>
+        <textarea id="esHireTerms" rows="2" placeholder="የሚሰሩ ስራዎች፣ የማስረከቢያ ቀን፣ እና የክፍያ ሁኔታ..."></textarea>
+      </div>
+
+      <button type="button" class="ethioskill-pro-btn" onclick="esProConfirmHiring()">ቅጥር መዝግብ እና አጽድቅ (Confirm Hire)</button>
+
+      <div id="esProHireOutput" class="ethioskill-pro-summary">
+        አንድ ሰው ሲቀጠር ሙሉ የቅጥር መረጃ፣ ክፍያ እና የመጀመሪያ ቀን እዚህ ይመዘገባል።
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENT ACCOUNT (MOBILE BANKING / TELEBIRR OR DIRECT BANK ACCOUNT) & ESCROW -->
+    <div id="esTabPayment" class="ethioskill-pro-panel">
+      <h4 style="margin:0 0 10px 0;">💳 የክፍያ አካውንት መረጃ (Mobile Banking / Telebirr ወይም በቀጥታ Bank Account)</h4>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የክፍያ አካውንት አይነት *</label>
+          <select id="esPayAccountType" onchange="esProToggleAccountFields()">
+            <option value="Mobile Banking / Telebirr">Mobile Banking / Telebirr</option>
+            <option value="Direct Bank Account">በቀጥታ በባንክ አካውንት (Direct Bank Account)</option>
+          </select>
+        </div>
+        <div class="ethioskill-pro-field">
+          <label>የአካውንት ባለቤት ሙሉ ስም *</label>
+          <input type="text" id="esPayHolderName" placeholder="በባንክ ወይም በ Telebirr ያለው ስም" />
+        </div>
+      </div>
+
+      <!-- Mobile Banking / Telebirr Box -->
+      <div id="esMobilePayBox" class="ethioskill-pro-card-box">
+        <div class="ethioskill-pro-grid">
+          <div class="ethioskill-pro-field">
+            <label>የ Mobile Banking / Wallet አገልግሎት</label>
+            <select id="esMobileProvider">
+              <option value="Telebirr">Telebirr</option>
+              <option value="CBE Birr Plus (Mobile Banking)">CBE Birr Plus (Mobile Banking)</option>
+              <option value="Awash Birr / Mobile Banking">Awash Birr / Mobile Banking</option>
+              <option value="Dashen Amole / Mobile Banking">Dashen Amole / Mobile Banking</option>
+            </select>
+          </div>
+          <div class="ethioskill-pro-field">
+            <label>የ Telebirr / Mobile Banking ስልክ ቁጥር *</label>
+            <input type="tel" id="esMobileNumber" placeholder="09XXXXXXXX" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Bank Account Box -->
+      <div id="esBankPayBox" class="ethioskill-pro-card-box" style="display:none;">
+        <div class="ethioskill-pro-grid">
+          <div class="ethioskill-pro-field">
+            <label>ባንክ ይምረጡ (Bank Name)</label>
+            <select id="esBankName">
+              <option value="Commercial Bank of Ethiopia (CBE)">Commercial Bank of Ethiopia (CBE)</option>
+              <option value="Awash Bank">Awash Bank</option>
+              <option value="Dashen Bank">Dashen Bank</option>
+              <option value="Bank of Abyssinia">Bank of Abyssinia</option>
+              <option value="Cooperative Bank of Oromia">Cooperative Bank of Oromia</option>
+              <option value="Nib International Bank">Nib International Bank</option>
+            </select>
+          </div>
+          <div class="ethioskill-pro-field">
+            <label>የባንክ አካውንት ቁጥር (Account Number) *</label>
+            <input type="text" id="esBankAccountNo" placeholder="ለምሳሌ፡ 1000XXXXXXXXX" />
+          </div>
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-grid">
+        <div class="ethioskill-pro-field">
+          <label>የ Escrow ክፍያ መጠን (ETB)</label>
+          <input type="number" id="esEscrowAmountEtb" placeholder="ለምሳሌ፡ 3500" min="1" />
+        </div>
+      </div>
+
+      <div class="ethioskill-pro-actions">
+        <button type="button" class="ethioskill-pro-btn" onclick="esProSavePaymentAccount()">አካውንት አስቀምጥ እና በ Escrow ያዝ</button>
+        <button type="button" class="ethioskill-pro-btn-sec" onclick="esProReleasePayment()">ክፍያ ልቀቅ (Release)</button>
+      </div>
+
+      <div id="esProPayOutput" class="ethioskill-pro-summary">
+        የክፍያ አካውንትዎን (Mobile Banking / Telebirr ወይም ቀጥታ የባንክ አካውንት) ያስገቡ እና በ Escrow ይጠብቁ።
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var esProEscrowRecord = null;
+
+    window.esProOpenHub = function (defaultTabId) {
+      var modal = document.getElementById("ethioskillHubModal");
+      if (modal) modal.classList.add("active");
+      if (defaultTabId) {
+        window.esProSwitchTab(defaultTabId);
+      }
+    };
+
+    window.esProCloseHub = function () {
+      var modal = document.getElementById("ethioskillHubModal");
+      if (modal) modal.classList.remove("active");
+      window.esProCloseVideoRoom();
+    };
+
+    window.esProSwitchTab = function (tabId) {
+      var panels = document.querySelectorAll(".ethioskill-pro-panel");
+      panels.forEach(function (p) {
+        p.classList.remove("active");
+      });
+      var tabs = document.querySelectorAll(".ethioskill-pro-tab");
+      tabs.forEach(function (t) {
+        t.classList.remove("active");
+        if (t.getAttribute("data-tab") === tabId) {
+          t.classList.add("active");
+        }
+      });
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+    };
+
+    window.esProGenerateRoom = function () {
+      var code = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      var input = document.getElementById("esProRoomId");
+      if (input) input.value = code;
+      var out = document.getElementById("esProInterviewOutput");
+      if (out) {
+        out.innerHTML = "አዲስ የ Interview ክፍል ተፈጥሯል፡ <strong>" + code + "</strong>። አሁን <strong>ቀጥታ ቪዲዮ ክፍል ክፈት</strong> ይጫኑ።";
+      }
+    };
+
+    window.esProOpenVideoRoom = function () {
+      var input = document.getElementById("esProRoomId");
+      var room = (input && input.value ? input.value : "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!room) {
+        room = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        if (input) input.value = room;
+      }
+      var url = "https://meet.jit.si/" + encodeURIComponent(room);
+      var frame = document.getElementById("esProVideoFrame");
+      var isFile = window.location.protocol === "file:";
+
+      if (frame && !isFile) {
+        frame.src = url;
+        frame.style.display = "block";
+      } else if (frame) {
+        frame.style.display = "none";
+      }
+
+      var out = document.getElementById("esProInterviewOutput");
+      if (out) {
+        out.innerHTML =
+          "🎥 ቀጥታ የቪዲዮ ክፍል ዝግጁ ነው፡ <strong>" + room + "</strong><br/>" +
+          (isFile ? "በ <code>file://</code> ስለሆነ በአዲስ tab ይክፈቱ፡ " : "በገጹ ውስጥ ካልታየ ወይም በአዲስ tab ለመክፈት፡ ") +
+          "<a href='" + url + "' target='_blank' rel='noopener noreferrer'>" + url + "</a>";
+      }
+    };
+
+    window.esProCloseVideoRoom = function () {
+      var frame = document.getElementById("esProVideoFrame");
+      if (frame) {
+        frame.src = "";
+        frame.style.display = "none";
+      }
+    };
+
+    window.esProSaveCandidatePacket = function () {
+      var cand = (document.getElementById("esProCandName").value || "").trim() || "ተቀጣሪ";
+      var level = document.getElementById("esProEduLevel").value;
+      var field = (document.getElementById("esProEduField").value || "").trim() || "ያልተጠቀሰ መስክ";
+      var link = (document.getElementById("esProEduLink").value || "").trim();
+      var notes = (document.getElementById("esProEduNotes").value || "").trim();
+      var fileInput = document.getElementById("esProEduFile");
+      var fileName = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "ፋይል አልተመረጠም";
+
+      var out = document.getElementById("esProInterviewOutput");
+      if (out) {
+        out.innerHTML =
+          "📋 <strong>የቀጣሪ እይታ (Employer Credential Summary)</strong><br/>" +
+          "ተቀጣሪ፡ <strong>" + cand + "</strong> | የትምህርት ደረጃ፡ <strong>" + level + "</strong> (" + field + ")<br/>" +
+          "የተያዘ ማስረጃ ፋይል፡ <strong>" + fileName + "</strong>" +
+          (link ? " | Link፡ <a href='" + link + "' target='_blank' rel='noopener noreferrer'>ማስረጃ ክፈት</a>" : "") +
+          (notes ? "<br/>ማስታወሻ፡ " + notes : "");
+      }
+    };
+
+    window.esProSubmitRegistration = function () {
+      var name = (document.getElementById("esRegFullName").value || "").trim();
+      var phone = (document.getElementById("esRegPhone").value || "").trim();
+      var age = (document.getElementById("esRegAge").value || "").trim();
+      var role = document.getElementById("esRegRole").value;
+      var city = (document.getElementById("esRegCity").value || "").trim() || "ኢትዮጵያ";
+      var skill = (document.getElementById("esRegSkill").value || "").trim() || "አጠቃላይ";
+      var out = document.getElementById("esProRegOutput");
+
+      if (!name || !phone || !age) {
+        if (out) out.innerHTML = "⚠️ እባክዎ <strong>ሙሉ ስም</strong>፣ <strong>ስልክ ቁጥር</strong> እና <strong>እድሜ</strong> በትክክል ያስገቡ።";
+        return;
+      }
+
+      if (out) {
+        out.innerHTML =
+          "✅ <strong>ምዝገባ ተጠናቋል!</strong><br/>" +
+          "ስም፡ <strong>" + name + "</strong> | ስልክ፡ <strong>" + phone + "</strong> | እድሜ፡ <strong>" + age + " ዓመት</strong><br/>" +
+          "ሚና፡ <strong>" + role + "</strong> | ከተማ፡ <strong>" + city + "</strong> | ክህሎት፡ <strong>" + skill + "</strong>";
+      }
+    };
+
+    window.esProConfirmHiring = function () {
+      var worker = (document.getElementById("esHireWorkerName").value || "").trim();
+      var client = (document.getElementById("esHireClientName").value || "").trim();
+      var title = (document.getElementById("esHireJobTitle").value || "").trim();
+      var salary = (document.getElementById("esHireSalary").value || "").trim();
+      var startDate = (document.getElementById("esHireStartDate").value || "").trim();
+      var hType = document.getElementById("esHireType").value;
+      var terms = (document.getElementById("esHireTerms").value || "").trim();
+      var out = document.getElementById("esProHireOutput");
+
+      if (!worker || !client || !title || !salary || !startDate) {
+        if (out) out.innerHTML = "⚠️ እባክዎ የተቀጣሪ ስም፣ የቀጣሪ ስም፣ የስራ ርዕስ፣ ክፍያ እና የመጀመሪያ ቀን ያስገቡ።";
+        return;
+      }
+
+      var contractId = "HIRE-" + Date.now().toString().slice(-6);
+      if (out) {
+        out.innerHTML =
+          "🤝 <strong>የቅጥር መረጃ ተመዝግቧል (ID: " + contractId + ")</strong><br/>" +
+          "ቀጣሪ፡ <strong>" + client + "</strong> → ተቀጣሪ፡ <strong>" + worker + "</strong><br/>" +
+          "ስራ፡ <strong>" + title + "</strong> (" + hType + ") | ክፍያ፡ <strong>" + salary + " ETB</strong> | ጅማሮ፡ <strong>" + startDate + "</strong>" +
+          (terms ? "<br/>ውል/ዝርዝር፡ " + terms : "");
+      }
+    };
+
+    window.esProToggleAccountFields = function () {
+      var type = document.getElementById("esPayAccountType").value;
+      var mobileBox = document.getElementById("esMobilePayBox");
+      var bankBox = document.getElementById("esBankPayBox");
+      if (type === "Direct Bank Account") {
+        if (mobileBox) mobileBox.style.display = "none";
+        if (bankBox) bankBox.style.display = "block";
+      } else {
+        if (mobileBox) mobileBox.style.display = "block";
+        if (bankBox) bankBox.style.display = "none";
+      }
+    };
+
+    window.esProSavePaymentAccount = function () {
+      var accType = document.getElementById("esPayAccountType").value;
+      var holder = (document.getElementById("esPayHolderName").value || "").trim();
+      var amount = (document.getElementById("esEscrowAmountEtb").value || "").trim();
+      var out = document.getElementById("esProPayOutput");
+
+      if (!holder) {
+        if (out) out.innerHTML = "⚠️ እባክዎ የአካውንት ባለቤት ሙሉ ስም ያስገቡ።";
+        return;
+      }
+
+      var detailText = "";
+      if (accType === "Direct Bank Account") {
+        var bank = document.getElementById("esBankName").value;
+        var accNo = (document.getElementById("esBankAccountNo").value || "").trim();
+        if (!accNo) {
+          if (out) out.innerHTML = "⚠️ እባክዎ የባንክ አካውንት ቁጥር ያስገቡ።";
+          return;
+        }
+        detailText = "ባንክ፡ <strong>" + bank + "</strong> | አካውንት ቁጥር፡ <strong>" + accNo + "</strong>";
+      } else {
+        var provider = document.getElementById("esMobileProvider").value;
+        var mobileNo = (document.getElementById("esMobileNumber").value || "").trim();
+        if (!mobileNo) {
+          if (out) out.innerHTML = "⚠️ እባክዎ የ Telebirr / Mobile Banking ስልክ ቁጥር ያስገቡ።";
+          return;
+        }
+        detailText = "አገልግሎት፡ <strong>" + provider + "</strong> | ቁጥር፡ <strong>" + mobileNo + "</strong>";
+      }
+
+      var refCode = "PAY-" + Date.now().toString().slice(-6);
+      esProEscrowRecord = { refCode: refCode, holder: holder, accType: accType, detailText: detailText, amount: amount || "0", status: "HELD" };
+
+      if (out) {
+        out.innerHTML =
+          "🔒 <strong>የክፍያ አካውንት ተቀምጧል (Ref: " + refCode + ")</strong><br/>" +
+          "ባለቤት፡ <strong>" + holder + "</strong> | ዘዴ፡ <strong>" + accType + "</strong><br/>" +
+          detailText +
+          (amount ? " | Escrow መጠን፡ <strong>" + amount + " ETB</strong>" : "");
+      }
+    };
+
+    window.esProReleasePayment = function () {
+      var out = document.getElementById("esProPayOutput");
+      if (!esProEscrowRecord) {
+        if (out) out.innerHTML = "⚠️ በመጀመሪያ የክፍያ አካውንት ያስቀምጡ።";
+        return;
+      }
+      esProEscrowRecord.status = "RELEASED";
+      if (out) {
+        out.innerHTML =
+          "✅ <strong>ክፍያ ተለቋል (Ref: " + esProEscrowRecord.refCode + ")</strong><br/>" +
+          esProEscrowRecord.detailText +
+          (esProEscrowRecord.amount !== "0" ? " | የተላለፈ መጠን፡ <strong>" + esProEscrowRecord.amount + " ETB</strong>" : "");
+      }
+    };
+
+    function esProAttachCleanButtons() {
+      // Remove any stray/duplicate buttons created by older add-ons if present
+      var oldBtns = document.querySelectorAll("[data-es-open-interview], [data-es-open-payment], [data-es-interview-btn], [data-es-payment-btn]");
+      oldBtns.forEach(function (b) {
+        if (b && b.parentNode) b.parentNode.removeChild(b);
+      });
+
+      var cards = document.querySelectorAll("div, section, article, li");
+      var interviewDone = false;
+      var paymentDone = false;
+
+      cards.forEach(function (el) {
+        if (!el || !el.innerText || el.children.length > 6) return;
+        var text = el.innerText;
+
+        if (!interviewDone && text.indexOf("Live Video Interview") !== -1 && !el.querySelector("[data-es-pro-interview]")) {
+          var btn1 = document.createElement("button");
+          btn1.type = "button";
+          btn1.className = "ethioskill-pro-btn";
+          btn1.setAttribute("data-es-pro-interview", "1");
+          btn1.textContent = "Start Video Interview";
+          btn1.onclick = function () { window.esProOpenHub("esTabInterview"); };
+          el.appendChild(btn1);
+          interviewDone = true;
+        }
+
+        if (!paymentDone && text.indexOf("Secure Payment") !== -1 && !el.querySelector("[data-es-pro-payment]")) {
+          var btn2 = document.createElement("button");
+          btn2.type = "button";
+          btn2.className = "ethioskill-pro-btn";
+          btn2.setAttribute("data-es-pro-payment", "1");
+          btn2.textContent = "Manage Escrow Payment";
+          btn2.onclick = function () { window.esProOpenHub("esTabPayment"); };
+          el.appendChild(btn2);
+          paymentDone = true;
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", esProAttachCleanButtons);
+    } else {
+      esProAttachCleanButtons();
+    }
+  })();
+</script>
+<!-- ===== END ETHIOSKILL COMPLETE SYSTEM ===== -->
+<!-- ===== ETHIOSKILL COMPLETE ADD-ON (NO OLD CODE DELETED) ===== -->
+<style>
+  .es-hub-trigger {
+    margin-top: 12px;
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #0b6efd;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+  }
+  .es-hub-trigger:hover {
+    background: #0856c9;
+  }
+  .es-hub-btn-sec {
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .es-hub-btn-sec:hover {
+    background: #e2e8f0;
+  }
+  .es-hub-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.75);
+    z-index: 999999;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .es-hub-backdrop.open {
+    display: flex;
+  }
+  .es-hub-modal {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 720px;
+    border-radius: 14px;
+    padding: 20px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    font-family: inherit;
+  }
+  .es-hub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .es-hub-close {
+    border: none;
+    background: #f1f5f9;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .es-hub-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .es-hub-tab {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .es-hub-tab.active {
+    background: #0b6efd;
+    color: #ffffff;
+    border-color: #0b6efd;
+  }
+  .es-hub-panel {
+    display: none;
+  }
+  .es-hub-panel.active {
+    display: block;
+  }
+  .es-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .es-hub-field {
+    margin-bottom: 11px;
+  }
+  .es-hub-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1e293b;
+  }
+  .es-hub-field input,
+  .es-hub-field select,
+  .es-hub-field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .es-hub-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .es-hub-frame {
+    width: 100%;
+    height: 300px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: none;
+  }
+  .es-hub-summary {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .es-hub-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+</style>
+
+<div id="esHubModalBackdrop" class="es-hub-backdrop" role="dialog" aria-modal="true">
+  <div class="es-hub-modal">
+    <div class="es-hub-header">
+      <h3 style="margin:0;">EthioSkill — Live Interview, Hiring &amp; Payment Hub</h3>
+      <button type="button" class="es-hub-close" onclick="esHubCloseModal()">✕</button>
+    </div>
+
+    <div class="es-hub-tabs">
+      <button type="button" class="es-hub-tab active" data-es-tab="esHubTabInterview" onclick="esHubSelectTab('esHubTabInterview')">🎥 Video Interview &amp; ማስረጃ</button>
+      <button type="button" class="es-hub-tab" data-es-tab="esHubTabRegister" onclick="esHubSelectTab('esHubTabRegister')">📝 ምዝገባ (ስም፣ ስልክ፣ እድሜ)</button>
+      <button type="button" class="es-hub-tab" data-es-tab="esHubTabHiring" onclick="esHubSelectTab('esHubTabHiring')">🤝 ቅጥር እና ስምምነት</button>
+      <button type="button" class="es-hub-tab" data-es-tab="esHubTabPayment" onclick="esHubSelectTab('esHubTabPayment')">💳 የክፍያ አካውንት &amp; Escrow</button>
+    </div>
+
+    <!-- TAB 1: LIVE VIDEO INTERVIEW + EDUCATION CREDENTIALS -->
+    <div id="esHubTabInterview" class="es-hub-panel active">
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የ Interview ክፍል ስም (Room ID)</label>
+          <input type="text" id="esHubRoomInput" placeholder="EthioSkill-Live-2026" />
+        </div>
+        <div class="es-hub-field">
+          <label>የተቀጣሪ (Candidate) ስም</label>
+          <input type="text" id="esHubCandidateInput" placeholder="ለምሳሌ፡ abebe bekela" />
+        </div>
+      </div>
+
+      <div class="es-hub-actions">
+        <button type="button" class="es-hub-trigger" onclick="esHubJoinRoom()">ቀጥታ ቪዲዮ ክፍል ክፈት</button>
+        <button type="button" class="es-hub-btn-sec" onclick="esHubNewRoom()">አዲስ Room ፍጠር</button>
+        <button type="button" class="es-hub-btn-sec" onclick="esHubLeaveRoom()">ቪዲዮ ዝጋ</button>
+      </div>
+
+      <iframe
+        id="esHubVideoFrame"
+        class="es-hub-frame"
+        allow="camera; microphone; fullscreen; display-capture"
+        allowfullscreen>
+      </iframe>
+
+      <hr style="margin:14px 0; border:none; border-top:1px solid #e2e8f0;" />
+      <h4 style="margin:0 0 8px 0;">🎓 የተቀጣሪ የትምህርት ደረጃ እና ማስረጃ (ቀጣሪው እንዲመለከት)</h4>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የትምህርት ደረጃ (Education Level)</label>
+          <select id="esHubEduLevel">
+            <option value="Certificate / TVET">Certificate / TVET</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Bachelor's Degree" selected>Bachelor's Degree (Degree)</option>
+            <option value="Master's Degree">Master's Degree (Master)</option>
+            <option value="PhD / Doctorate">PhD / Doctorate</option>
+          </select>
+        </div>
+        <div class="es-hub-field">
+          <label>የትምህርት መስክ / ዩኒቨርሲቲ</label>
+          <input type="text" id="esHubEduField" placeholder="ለምሳሌ፡ Computer Science / Hawassa University" />
+        </div>
+      </div>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የትምህርት ማስረጃ ፋይል (PDF / Image / Certificate)</label>
+          <input type="file" id="esHubEduFile" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+        </div>
+        <div class="es-hub-field">
+          <label>የማስረጃ Link (Google Drive / Portfolio)</label>
+          <input type="url" id="esHubEduLink" placeholder="https://drive.google.com/..." />
+        </div>
+      </div>
+
+      <div class="es-hub-field">
+        <label>ተጨማሪ የክህሎት እና ልምድ ማስታወሻ</label>
+        <textarea id="esHubEduNotes" rows="2" placeholder="የተሰሩ ፕሮጀክቶች፣ GPA ወይም የስራ ልምድ..."></textarea>
+      </div>
+
+      <button type="button" class="es-hub-trigger" onclick="esHubSaveCredentials()">ለቀጣሪው ማስረጃ አስቀምጥ</button>
+
+      <div id="esHubInterviewMsg" class="es-hub-summary">
+        ቀጣሪ እና ተቀጣሪ በቪዲዮ ሲገናኙ የተቀጣሪው የትምህርት ደረጃ (Degree / Master) እና ማስረጃ እዚህ ለቀጣሪው ይታያል።
+      </div>
+    </div>
+
+    <!-- TAB 2: REGISTRATION -->
+    <div id="esHubTabRegister" class="es-hub-panel">
+      <h4 style="margin:0 0 10px 0;">📝 የተጠቃሚ ምዝገባ (ስም፣ ስልክ ቁጥር፣ እድሜ እና ሙሉ መረጃ)</h4>
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>ሙሉ ስም (Full Name) *</label>
+          <input type="text" id="esHubRegName" placeholder="ሙሉ ስም ያስገቡ" />
+        </div>
+        <div class="es-hub-field">
+          <label>ስልክ ቁጥር (Phone Number) *</label>
+          <input type="tel" id="esHubRegPhone" placeholder="+251 9XX XXX XXX" />
+        </div>
+        <div class="es-hub-field">
+          <label>እድሜ (Age) *</label>
+          <input type="number" id="esHubRegAge" placeholder="ለምሳሌ፡ 24" min="15" max="90" />
+        </div>
+      </div>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>ሚና (Role)</label>
+          <select id="esHubRegRole">
+            <option value="ተቀጣሪ / Freelancer (ስራ ፈላጊ)">ተቀጣሪ / Freelancer (ስራ ፈላጊ)</option>
+            <option value="ቀጣሪ / Employer (ስራ ሰጪ)">ቀጣሪ / Employer (ስራ ሰጪ)</option>
+          </select>
+        </div>
+        <div class="es-hub-field">
+          <label>ከተማ / ክልል</label>
+          <input type="text" id="esHubRegCity" placeholder="ለምሳሌ፡ Hawassa / Addis Ababa" />
+        </div>
+        <div class="es-hub-field">
+          <label>ዋና ሙያ / ክህሎት</label>
+          <input type="text" id="esHubRegSkill" placeholder="ለምሳሌ፡ Video Editor, Web Dev" />
+        </div>
+      </div>
+
+      <button type="button" class="es-hub-trigger" onclick="esHubRegisterUser()">ምዝገባ አጠናቅቅ</button>
+
+      <div id="esHubRegMsg" class="es-hub-summary">
+        እባክዎ ስም፣ ስልክ ቁጥር እና እድሜ በማስገባት ምዝገባውን ያጠናቅቁ።
+      </div>
+    </div>
+
+    <!-- TAB 3: HIRING RECORD -->
+    <div id="esHubTabHiring" class="es-hub-panel">
+      <h4 style="margin:0 0 10px 0;">🤝 አንድ ሰው ስራ ሲቀጠር የሚያስፈልግ ሙሉ መረጃ</h4>
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የተቀጣሪው ሙሉ ስም *</label>
+          <input type="text" id="esHubHireWorker" placeholder="የተቀጣሪው ስም" />
+        </div>
+        <div class="es-hub-field">
+          <label>የቀጣሪው ስም / ድርጅት *</label>
+          <input type="text" id="esHubHireClient" placeholder="ቀጣሪው ወይም ድርጅቱ" />
+        </div>
+        <div class="es-hub-field">
+          <label>የተቀጠረበት የስራ ርዕስ *</label>
+          <input type="text" id="esHubHireTitle" placeholder="ለምሳሌ፡ Video Editor / Developer" />
+        </div>
+      </div>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የተስማሙበት ክፍያ / ደመወዝ (ETB) *</label>
+          <input type="number" id="esHubHireSalary" placeholder="ለምሳሌ፡ 8500" min="1" />
+        </div>
+        <div class="es-hub-field">
+          <label>የስራ መጀመሪያ ቀን *</label>
+          <input type="date" id="esHubHireDate" />
+        </div>
+        <div class="es-hub-field">
+          <label>የስራ አይነት / ቆይታ</label>
+          <select id="esHubHireType">
+            <option value="Project-Based / Contract">Project-Based / Contract</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Full-Time">Full-Time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="es-hub-field">
+        <label>የስራ ዝርዝር እና የስምምነት ውል</label>
+        <textarea id="esHubHireTerms" rows="2" placeholder="የሚሰሩ ስራዎች፣ የማስረከቢያ ቀን እና ውል..."></textarea>
+      </div>
+
+      <button type="button" class="es-hub-trigger" onclick="esHubSaveHiring()">ቅጥር መዝግብ እና አጽድቅ</button>
+
+      <div id="esHubHireMsg" class="es-hub-summary">
+        አንድ ሰው ሲቀጠር ሙሉ የቅጥር መረጃ፣ ክፍያ እና የመጀመሪያ ቀን እዚህ ይመዘገባል።
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENT ACCOUNT (MOBILE BANKING / TELEBIRR OR DIRECT BANK ACCOUNT) -->
+    <div id="esHubTabPayment" class="es-hub-panel">
+      <h4 style="margin:0 0 10px 0;">💳 የክፍያ አካውንት መረጃ (Mobile Banking / Telebirr ወይም በቀጥታ Bank Account)</h4>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የክፍያ አካውንት አይነት *</label>
+          <select id="esHubPayType" onchange="esHubToggleAccount()">
+            <option value="Mobile Banking / Telebirr">Mobile Banking / Telebirr</option>
+            <option value="Direct Bank Account">በቀጥታ በባንክ አካውንት (Direct Bank Account)</option>
+          </select>
+        </div>
+        <div class="es-hub-field">
+          <label>የአካውንት ባለቤት ሙሉ ስም *</label>
+          <input type="text" id="esHubPayHolder" placeholder="የአካውንት ባለቤት ስም" />
+        </div>
+      </div>
+
+      <div id="esHubMobileBox" class="es-hub-box">
+        <div class="es-hub-grid">
+          <div class="es-hub-field">
+            <label>የ Mobile Banking / Wallet አገልግሎት</label>
+            <select id="esHubMobileService">
+              <option value="Telebirr">Telebirr</option>
+              <option value="CBE Birr Plus (Mobile Banking)">CBE Birr Plus (Mobile Banking)</option>
+              <option value="Awash Birr / Mobile Banking">Awash Birr / Mobile Banking</option>
+              <option value="Dashen Amole / Mobile Banking">Dashen Amole / Mobile Banking</option>
+            </select>
+          </div>
+          <div class="es-hub-field">
+            <label>የ Telebirr / Mobile Banking ስልክ ቁጥር *</label>
+            <input type="tel" id="esHubMobilePhone" placeholder="09XXXXXXXX" />
+          </div>
+        </div>
+      </div>
+
+      <div id="esHubBankBox" class="es-hub-box" style="display:none;">
+        <div class="es-hub-grid">
+          <div class="es-hub-field">
+            <label>ባንክ ይምረጡ (Bank Name)</label>
+            <select id="esHubBankSelect">
+              <option value="Commercial Bank of Ethiopia (CBE)">Commercial Bank of Ethiopia (CBE)</option>
+              <option value="Awash Bank">Awash Bank</option>
+              <option value="Dashen Bank">Dashen Bank</option>
+              <option value="Bank of Abyssinia">Bank of Abyssinia</option>
+              <option value="Cooperative Bank of Oromia">Cooperative Bank of Oromia</option>
+              <option value="Nib International Bank">Nib International Bank</option>
+            </select>
+          </div>
+          <div class="es-hub-field">
+            <label>የባንክ አካውንት ቁጥር *</label>
+            <input type="text" id="esHubBankAccNo" placeholder="ለምሳሌ፡ 1000XXXXXXXXX" />
+          </div>
+        </div>
+      </div>
+
+      <div class="es-hub-grid">
+        <div class="es-hub-field">
+          <label>የ Escrow ክፍያ መጠን (ETB)</label>
+          <input type="number" id="esHubEscrowEtb" placeholder="ለምሳሌ፡ 3500" min="1" />
+        </div>
+      </div>
+
+      <div class="es-hub-actions">
+        <button type="button" class="es-hub-trigger" onclick="esHubSaveAccount()">አካውንት አስቀምጥ እና በ Escrow ያዝ</button>
+        <button type="button" class="es-hub-btn-sec" onclick="esHubReleaseFunds()">ክፍያ ልቀቅ (Release)</button>
+      </div>
+
+      <div id="esHubPayMsg" class="es-hub-summary">
+        የክፍያ አካውንትዎን (Mobile Banking / Telebirr ወይም ቀጥታ የባንክ አካውንት) ያስገቡ እና በ Escrow ይጠብቁ።
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var esHubEscrowData = null;
+
+    window.esHubOpenModal = function (tabId) {
+      var backdrop = document.getElementById("esHubModalBackdrop");
+      if (backdrop) backdrop.classList.add("open");
+      if (tabId) window.esHubSelectTab(tabId);
+    };
+
+    window.esHubCloseModal = function () {
+      var backdrop = document.getElementById("esHubModalBackdrop");
+      if (backdrop) backdrop.classList.remove("open");
+      window.esHubLeaveRoom();
+    };
+
+    window.esHubSelectTab = function (tabId) {
+      document.querySelectorAll(".es-hub-panel").forEach(function (panel) {
+        panel.classList.remove("active");
+      });
+      document.querySelectorAll(".es-hub-tab").forEach(function (tab) {
+        tab.classList.remove("active");
+        if (tab.getAttribute("data-es-tab") === tabId) {
+          tab.classList.add("active");
+        }
+      });
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+    };
+
+    window.esHubNewRoom = function () {
+      var code = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      var input = document.getElementById("esHubRoomInput");
+      if (input) input.value = code;
+      var msg = document.getElementById("esHubInterviewMsg");
+      if (msg) {
+        msg.innerHTML = "አዲስ የ Interview ክፍል ተፈጥሯል፡ <strong>" + code + "</strong>። አሁን <strong>ቀጥታ ቪዲዮ ክፍል ክፈት</strong> ይጫኑ።";
+      }
+    };
+
+    window.esHubJoinRoom = function () {
+      var input = document.getElementById("esHubRoomInput");
+      var room = (input && input.value ? input.value : "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!room) {
+        room = "EthioSkill-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        if (input) input.value = room;
+      }
+      var url = "https://meet.jit.si/" + encodeURIComponent(room);
+      var frame = document.getElementById("esHubVideoFrame");
+      var isFile = window.location.protocol === "file:";
+
+      if (frame && !isFile) {
+        frame.src = url;
+        frame.style.display = "block";
+      } else if (frame) {
+        frame.style.display = "none";
+      }
+
+      var msg = document.getElementById("esHubInterviewMsg");
+      if (msg) {
+        msg.innerHTML =
+          "🎥 ቀጥታ የቪዲዮ ክፍል ዝግጁ ነው፡ <strong>" + room + "</strong><br/>" +
+          (isFile ? "በ <code>file://</code> ስለሆነ በአዲስ tab ይክፈቱ፡ " : "በገጹ ውስጥ ካልታየ ወይም በአዲስ tab ለመክፈት፡ ") +
+          "<a href='" + url + "' target='_blank' rel='noopener noreferrer'>" + url + "</a>";
+      }
+    };
+
+    window.esHubLeaveRoom = function () {
+      var frame = document.getElementById("esHubVideoFrame");
+      if (frame) {
+        frame.src = "";
+        frame.style.display = "none";
+      }
+    };
+
+    window.esHubSaveCredentials = function () {
+      var cand = (document.getElementById("esHubCandidateInput").value || "").trim() || "ተቀጣሪ";
+      var level = document.getElementById("esHubEduLevel").value;
+      var field = (document.getElementById("esHubEduField").value || "").trim() || "ያልተጠቀሰ መስክ";
+      var link = (document.getElementById("esHubEduLink").value || "").trim();
+      var notes = (document.getElementById("esHubEduNotes").value || "").trim();
+      var fileInput = document.getElementById("esHubEduFile");
+      var fileName = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "ፋይል አልተመረጠም";
+
+      var msg = document.getElementById("esHubInterviewMsg");
+      if (msg) {
+        msg.innerHTML =
+          "📋 <strong>የቀጣሪ እይታ (Employer Credential Summary)</strong><br/>" +
+          "ተቀጣሪ፡ <strong>" + cand + "</strong> | የትምህርት ደረጃ፡ <strong>" + level + "</strong> (" + field + ")<br/>" +
+          "የተያዘ ማስረጃ ፋይል፡ <strong>" + fileName + "</strong>" +
+          (link ? " | Link፡ <a href='" + link + "' target='_blank' rel='noopener noreferrer'>ማስረጃ ክፈት</a>" : "") +
+          (notes ? "<br/>ማስታወሻ፡ " + notes : "");
+      }
+    };
+
+    window.esHubRegisterUser = function () {
+      var name = (document.getElementById("esHubRegName").value || "").trim();
+      var phone = (document.getElementById("esHubRegPhone").value || "").trim();
+      var age = (document.getElementById("esHubRegAge").value || "").trim();
+      var role = document.getElementById("esHubRegRole").value;
+      var city = (document.getElementById("esHubRegCity").value || "").trim() || "ኢትዮጵያ";
+      var skill = (document.getElementById("esHubRegSkill").value || "").trim() || "አጠቃላይ";
+      var msg = document.getElementById("esHubRegMsg");
+
+      if (!name || !phone || !age) {
+        if (msg) msg.innerHTML = "⚠️ እባክዎ <strong>ሙሉ ስም</strong>፣ <strong>ስልክ ቁጥር</strong> እና <strong>እድሜ</strong> በትክክል ያስገቡ።";
+        return;
+      }
+      if (msg) {
+        msg.innerHTML =
+          "✅ <strong>ምዝገባ ተጠናቋል!</strong><br/>" +
+          "ስም፡ <strong>" + name + "</strong> | ስልክ፡ <strong>" + phone + "</strong> | እድሜ፡ <strong>" + age + " ዓመት</strong><br/>" +
+          "ሚና፡ <strong>" + role + "</strong> | ከተማ፡ <strong>" + city + "</strong> | ክህሎት፡ <strong>" + skill + "</strong>";
+      }
+    };
+
+    window.esHubSaveHiring = function () {
+      var worker = (document.getElementById("esHubHireWorker").value || "").trim();
+      var client = (document.getElementById("esHubHireClient").value || "").trim();
 </body>
 </html>
