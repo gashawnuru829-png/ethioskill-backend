@@ -4,22 +4,115 @@
     <meta charset="UTF-8">
     <title>EthioSkill | ተቀላቀል - Join Us</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; max-width: 600px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; max-width: 600px; width: 100%; }
         h1 { color: #0a66c2; margin-bottom: 10px; }
-        .options { display: flex; gap: 20px; margin-top: 30px; }
-        .option-card { border: 2px solid #ddd; padding: 20px; border-radius: 10px; cursor: pointer; flex: 1; transition: 0.3s; position: relative; }
+        .options { display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+        .option-card { border: 2px solid #ddd; padding: 20px; border-radius: 10px; cursor: pointer; flex: 1; min-width: 150px; transition: 0.3s; position: relative; display: block; }
         .option-card:hover { border-color: #0a66c2; background: #f7faff; }
+        .option-card:has(input[type="radio"]:checked) { border-color: #0a66c2; background: #eef5ff; }
         .option-card input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
         .icon { font-size: 50px; display: block; margin-bottom: 15px; }
         .btn-next { background: #0a66c2; color: white; border: none; padding: 15px 30px; border-radius: 30px; margin-top: 30px; cursor: pointer; font-size: 18px; width: 100%; font-weight: bold; }
         .btn-next:hover { background: #004182; }
+
+        /* Email, Password & Me Box */
+        .auth-box {
+            margin-top: 24px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #dbe4f0;
+            text-align: left;
+        }
+        .auth-box h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #0a66c2;
+        }
+        .auth-field {
+            margin-bottom: 12px;
+        }
+        .auth-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        .auth-field input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .me-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        .me-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+        }
+        .me-btn {
+            background: #0f172a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .me-btn:hover {
+            background: #1e293b;
+        }
+        .auth-msg {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0a66c2;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>እንኳን ደህና መጡ!</h1>
         <p>ቀጥሎ ምን ማድረግ ይፈልጋሉ? (What would you like to do next?)</p>
+
+        <!-- Email, Password & Me Section -->
+        <div class="auth-box" id="ethioAuthBox">
+            <h3>መግቢያ / ምዝገባ (Email & Password)</h3>
+            <div class="auth-field">
+                <label for="regEmail">ኢሜይል (Email)</label>
+                <input type="email" id="regEmail" placeholder="example@gmail.com" autocomplete="email" />
+            </div>
+            <div class="auth-field">
+                <label for="regPassword">የይለፍ ቃል (Password)</label>
+                <input type="password" id="regPassword" placeholder="ቢያንስ 6 ፊደላት/ቁጥሮች" autocomplete="current-password" />
+            </div>
+            <div class="me-row">
+                <label class="me-toggle" for="isMeCheckbox">
+                    <input type="checkbox" id="isMeCheckbox" />
+                    <span>እኔ (Me — የራሴ መለያ / Account)</span>
+                </label>
+                <button type="button" class="me-btn" id="fillMeBtn">የእኔን መረጃ ሙላ (Me)</button>
+            </div>
+            <div class="auth-msg" id="authStatusMsg"></div>
+        </div>
        
         <div class="options">
             <a href="video-profile.html" style="text-decoration: none; color: inherit; flex: 1;">
@@ -39,28 +132,187 @@
                 <p>I want to Hire</p>
               </label>
             </a>
-          </div>
+        </div>
 
-            <button type="button" id="continueBtn" class="btn-next">ቀጥል / Continue</button>
+        <button type="button" id="continueBtn" class="btn-next">ቀጥል / Continue</button>
     </div>
+
     <script>
-      document.getElementById('continueBtn').addEventListener('click', function() {
-          // የትኛው ምርጫ እንደተመረጠ ቼክ ያደርጋል
+      const API_BASE = "https://ethioskill-backend.onrender.com";
+
+      const emailInput = document.getElementById("regEmail");
+      const passwordInput = document.getElementById("regPassword");
+      const isMeCheckbox = document.getElementById("isMeCheckbox");
+      const fillMeBtn = document.getElementById("fillMeBtn");
+      const authStatusMsg = document.getElementById("authStatusMsg");
+
+      // ቀደም ብሎ የተቀመጠ Email ወይም "እኔ (Me)" መረጃ ካለ መጫን
+      try {
+          const savedAuth = JSON.parse(localStorage.getItem("ethioskill_auth_user") || "{}");
+          if (savedAuth.email && emailInput) emailInput.value = savedAuth.email;
+          if (savedAuth.isMe && isMeCheckbox) isMeCheckbox.checked = true;
+      } catch (e) {}
+
+      if (fillMeBtn) {
+          fillMeBtn.addEventListener("click", function() {
+              if (isMeCheckbox) isMeCheckbox.checked = true;
+              try {
+                  const savedAuth = JSON.parse(localStorage.getItem("ethioskill_auth_user") || "{}");
+                  if (savedAuth.email && emailInput && !emailInput.value.trim()) {
+                      emailInput.value = savedAuth.email;
+                  }
+              } catch (e) {}
+              localStorage.setItem("ethioskill_is_me", "true");
+              if (authStatusMsg) {
+                  authStatusMsg.textContent = "✓ 'እኔ (Me)' ተመርጧል — ኢሜይል እና Password አስገብተው ይቀጥሉ።";
+              }
+          });
+      }
+
+      if (isMeCheckbox) {
+          isMeCheckbox.addEventListener("change", function() {
+              localStorage.setItem("ethioskill_is_me", isMeCheckbox.checked ? "true" : "false");
+          });
+      }
+
+      // ራዲዮ ሲመረጥ ሚናውን በ localStorage ውስጥ ማስቀመጥ
+      document.querySelectorAll('input[name="role"]').forEach((radio) => {
+          radio.addEventListener("change", () => {
+              const mappedRole = radio.value === "hiring" ? "Client" : "Freelancer";
+              localStorage.setItem("ethioskill_selected_role", mappedRole);
+          });
+      });
+
+      async function authenticateWithBackend(emailVal, passwordVal, mappedRole) {
+          const identifier = emailVal.trim();
+          const derivedName = identifier.includes("@") ? identifier.split("@")[0] : identifier;
+
+          // 1. መጀመሪያ በ /api/login ለመግባት መሞከር
+          const loginRes = await fetch(`${API_BASE}/api/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                  phone: identifier,
+                  password: passwordVal
+              })
+          });
+
+          if (loginRes.ok) {
+              return await loginRes.json();
+          }
+
+          // 2. አዲስ ተጠቃሚ ከሆነ በ /api/register መመዝገብ እና ከዚያ login ማድረግ
+          const regRes = await fetch(`${API_BASE}/api/register`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                  full_name: derivedName || "EthioSkill User",
+                  phone: identifier,
+                  role: mappedRole,
+                  password: passwordVal
+              })
+          });
+
+          const regData = await regRes.json().catch(() => ({}));
+          if (!regRes.ok && regRes.status !== 409) {
+              throw new Error(regData.error || "Registration failed");
+          }
+
+          const secondLogin = await fetch(`${API_BASE}/api/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                  phone: identifier,
+                  password: passwordVal
+              })
+          });
+
+          const loginData = await secondLogin.json().catch(() => ({}));
+          if (!secondLogin.ok) {
+              throw new Error(loginData.error || "Login failed");
+          }
+          return loginData;
+      }
+
+      document.getElementById('continueBtn').addEventListener('click', async function() {
           const selectedRole = document.querySelector('input[name="role"]:checked');
+          const emailVal = emailInput ? emailInput.value.trim() : "";
+          const passwordVal = passwordInput ? passwordInput.value.trim() : "";
+          const isMeVal = isMeCheckbox ? Boolean(isMeCheckbox.checked) : false;
+
+          if (!emailVal || !passwordVal) {
+              alert('እባክዎ መጀመሪያ Email እና Password ያስገቡ!');
+              return;
+          }
+
+          if (passwordVal.length < 6) {
+              alert('የይለፍ ቃል (Password) ቢያንስ 6 ፊደላት ወይም ቁጥሮች መሆን አለበት!');
+              return;
+          }
   
           if (selectedRole) {
+              const mappedRole = selectedRole.value === "hiring" ? "Client" : "Freelancer";
+              localStorage.setItem("ethioskill_selected_role", mappedRole);
+              localStorage.setItem("ethioskill_is_me", isMeVal ? "true" : "false");
+
+              const authPayload = {
+                  email: emailVal,
+                  password: passwordVal,
+                  is_me: isMeVal,
+                  role: mappedRole
+              };
+
+              localStorage.setItem("ethioskill_auth_user", JSON.stringify({
+                  email: emailVal,
+                  isMe: isMeVal,
+                  role: mappedRole
+              }));
+
+              let authToken = localStorage.getItem("ethioskill_token") || "";
+
+              // ከ Backend (/api/login & /api/register) ጋር ማረጋገጥ እና token ማስቀመጥ
+              try {
+                  if (authStatusMsg) {
+                      authStatusMsg.textContent = "በመረጃ ቋት (Database) በማረጋገጥ ላይ...";
+                  }
+                  const authResult = await authenticateWithBackend(emailVal, passwordVal, mappedRole);
+                  if (authResult && authResult.token) {
+                      authToken = authResult.token;
+                      localStorage.setItem("ethioskill_token", authResult.token);
+                  }
+                  if (authResult && authResult.user) {
+                      localStorage.setItem("ethioskill_user", JSON.stringify(authResult.user));
+                  }
+              } catch (err) {
+                  console.warn("Backend auth warning:", err.message);
+              }
+
+              // ከ backend (/api/state) ጋር ማመሳሰል (ሰርቨሩ ባይነሳ እንኳ ጉዞውን አያቆምም)
+              try {
+                  await fetch(`${API_BASE}/api/state`, {
+                      method: "POST",
+                      headers: {
+                          "Content-Type": "application/json",
+                          ...(authToken ? { "Authorization": `Bearer ${authToken}` } : {})
+                      },
+                      body: JSON.stringify({
+                          selected_role: mappedRole,
+                          auth_user: authPayload
+                      })
+                  });
+              } catch (err) {
+                  console.warn("Backend /api/state not reachable yet:", err.message);
+              }
+
               if (selectedRole.value === 'worker') {
-                  // ሰራተኛ ከሆነ ወደ profile
                   window.location.href = 'video-profile.html';
               } else if (selectedRole.value === 'hiring') {
-                  // አሰሪ ከሆነ ወደ feed
                   window.location.href = 'feed.html';
               }
           } else {
-              // ምንም ካልተመረጠ ማስጠንቀቂያ ይሰጣል
               alert('እባክዎ መጀመሪያ አንዱን ምርጫ ይምረጡ!');
           }
       });
-  </script>
+    </script>
 </body>
 </html>
