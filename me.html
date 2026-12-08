@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>እኔ (Me) - EthioSkill Profile</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 24px;
+        }
+        .wrap {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #1e293b;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+        .topbar h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #38bdf8;
+        }
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #f8fafc;
+            background: #0f172a;
+            border: 1px solid #475569;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .nav-links a:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .card h2 {
+            margin: 0 0 12px 0;
+            font-size: 17px;
+            color: #ffcc00;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 14px;
+        }
+        .btn-save {
+            margin-top: 14px;
+            background: #0ea5e9;
+            color: #fff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-save:hover {
+            background: #0284c7;
+        }
+        .status-text {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #4ade80;
+        }
+        .summary-line {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        video {
+            width: 100%;
+            max-height: 340px;
+            border-radius: 12px;
+            background: #000;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <h1>👤 የእኔ መገለጫ (Me) — EthioSkill</h1>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="register.html">Register / Login</a>
+                <a href="video-profile.html">Record Video</a>
+                <a href="feed.html">Feed</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="badge" id="meStatusBadge">መለያ በመጫን ላይ...</span>
+            <h2>የመለያ እና የግል መረጃ</h2>
+            <p class="summary-line" id="meAccountInfo">ኢሜይል/ስልክ፦ -</p>
+            <p class="summary-line" id="meRoleInfo">ሚና፦ -</p>
+            <p class="summary-line" id="meRequestsCount">የቅጥር ጥያቄዎች ብዛት፦ 0</p>
+
+            <div class="grid" style="margin-top: 14px;">
+                <div>
+                    <label for="meNameInput">ሙሉ ስም</label>
+                    <input type="text" id="meNameInput" placeholder="ስምዎን ያስገቡ" />
+                </div>
+                <div>
+                    <label for="meEduInput">የትምህርት ደረጃ / ተቋም</label>
+                    <input type="text" id="meEduInput" placeholder="ለምሳሌ፡ BSc / University" />
+                </div>
+                <div>
+                    <label for="meSkillInput">ዋና ክህሎት</label>
+                    <input type="text" id="meSkillInput" placeholder="ለምሳሌ፡ Web Dev, Video Editing" />
+                </div>
+            </div>
+            <button type="button" class="btn-save" id="saveMeBtn">መረጃ አስቀምጥ እና አመሳስል</button>
+            <div class="status-text" id="meSaveMsg"></div>
+        </div>
+
+        <div class="card">
+            <h2>የተቀረጸ የመገለጫ ቪዲዮ</h2>
+            <p class="summary-line" id="meVideoNote">የተቀረጸ ቪዲዮ ካለ እዚህ ይታያል።</p>
+            <video id="meVideoPlayer" controls playsinline></video>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://ethioskill-backend.onrender.com";
+
+        const badgeEl = document.getElementById("meStatusBadge");
+        const accInfoEl = document.getElementById("meAccountInfo");
+        const roleInfoEl = document.getElementById("meRoleInfo");
+        const reqCountEl = document.getElementById("meRequestsCount");
+        const nameInput = document.getElementById("meNameInput");
+        const eduInput = document.getElementById("meEduInput");
+        const skillInput = document.getElementById("meSkillInput");
+        const saveMeBtn = document.getElementById("saveMeBtn");
+        const saveMsgEl = document.getElementById("meSaveMsg");
+        const videoPlayer = document.getElementById("meVideoPlayer");
+        const videoNoteEl = document.getElementById("meVideoNote");
+
+        function loadMeData() {
+            let authUser = {};
+            let profile = {};
+            try { authUser = JSON.parse(localStorage.getItem("ethioskill_auth_user") || "{}"); } catch (e) {}
+            try { profile = JSON.parse(localStorage.getItem("userProfile") || localStorage.getItem("userData") || "{}"); } catch (e) {}
+
+            const isMe = localStorage.getItem("ethioskill_is_me") === "true" || Boolean(authUser.isMe);
+            const selectedRole = localStorage.getItem("ethioskill_selected_role") || authUser.role || profile.role || "Freelancer";
+            const contactId = authUser.email || (JSON.parse(localStorage.getItem("ethioskill_user") || "{}")).phone || "-";
+
+            badgeEl.textContent = isMe ? "✓ እኔ (Me) — የራሴ መለያ" : "ተጠቃሚ መገለጫ";
+            accInfoEl.textContent = "መለያ (Email / Phone)፦ " + contactId;
+            roleInfoEl.textContent = "ሚና (Role)፦ " + selectedRole;
+
+            if (nameInput && !nameInput.value) {
+                nameInput.value = profile.name || (authUser.email ? authUser.email.split("@")[0] : "");
+            }
+            if (eduInput && !eduInput.value) {
+                eduInput.value = profile.education || profile.edu || "";
+            }
+            if (skillInput && !skillInput.value) {
+                skillInput.value = profile.skill || "";
+            }
+
+            const recVideo = localStorage.getItem("recordedVideo") || localStorage.getItem("userVideo");
+            if (recVideo && videoPlayer) {
+                videoPlayer.src = recVideo;
+                videoNoteEl.textContent = "የቅርብ ጊዜ የተቀረጸ ቪዲዮ ተጭኗል።";
+            } else {
+                videoNoteEl.textContent = "እስካሁን የተቀረጸ ቪዲዮ የለም። በ 'Record Video' ገጽ ይቅረጹ።";
+            }
+
+            try {
+                const reqList = JSON.parse(localStorage.getItem("ethioSkillHireRequests") || "[]");
+                reqCountEl.textContent = "የቅጥር ጥያቄዎች ብዛት፦ " + (Array.isArray(reqList) ? reqList.length : 0);
+            } catch (e) {}
+        }
+
+        saveMeBtn.addEventListener("click", async function() {
+            const updatedProfile = {
+                name: (nameInput.value || "").trim() || "ባለሙያ",
+                education: (eduInput.value || "").trim(),
+                edu: (eduInput.value || "").trim(),
+                skill: (skillInput.value || "").trim(),
+                role: localStorage.getItem("ethioskill_selected_role") || "Freelancer",
+                is_me: true
+            };
+
+            localStorage.setItem("userProfile", JSON.stringify(updatedProfile));
+            localStorage.setItem("ethioskill_is_me", "true");
+
+            const token = localStorage.getItem("ethioskill_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/state`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { "Authorization": `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({ profile: updatedProfile })
+                });
+                saveMsgEl.textContent = "✅ መረጃዎ ተቀምጧል እና ከ Backend ጋር ተመሳስሏል!";
+            } catch (err) {
+                saveMsgEl.textContent = "⚠️ በ localStorage ተቀምጧል (Backend ሲነሳ ይመሳሰላል)።";
+            }
+            loadMeData();
+        });
+
+        loadMeData();
+    </script>
+</body>
+</html>
