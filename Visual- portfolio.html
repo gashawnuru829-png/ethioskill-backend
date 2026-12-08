@@ -216,9 +216,9 @@ let isUploading = false;
 
 /* CLOUDINARY */
 const CLOUD_NAME = "dcemr1jgc";
-const UPLOAD_PRESET = "my-video-preset";
+const UPLOAD_PRESET = "ethioskill_preset";
 
-/* BACKEND API BASE (Live ሲሆን የ Live Backend URL-ህን ቀይር) */
+/* BACKEND API BASE */
 const ETHIOSKILL_API_BASE = "https://ethioskill-backend.onrender.com";
 
 function getActiveProfile() {
@@ -241,37 +241,64 @@ function getActiveProfile() {
   }
 }
 
+function getSelectedCategory() {
+  const activeTab = document.querySelector(".top-tabs .active");
+  return activeTab ? activeTab.textContent.trim() : "🎓 Learn";
+}
+
+function blobToBase64(blob) {
+  return new Promise(function(resolve) {
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      resolve(reader.result);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
 async function saveVideoToFeedAndBackend(videoUrl) {
   if (!videoUrl) return;
   const profile = getActiveProfile();
+  const category = getSelectedCategory();
   const entry = {
     id: Date.now(),
     name: profile.name,
     source: profile.name,
     education: profile.education,
     skill: profile.skill,
+    category: category,
     video: videoUrl,
     videoUrl: videoUrl,
     time: new Date().toLocaleString()
   };
 
+  let updatedList = [];
   try {
     localStorage.setItem("recordedVideo", videoUrl);
     localStorage.setItem("userVideo", videoUrl);
     const list = JSON.parse(localStorage.getItem("allFeedVideos") || "[]");
     list.unshift(entry);
+    updatedList = list;
     localStorage.setItem("allFeedVideos", JSON.stringify(list));
   } catch (e) {
     console.warn("localStorage save warning:", e);
   }
 
   try {
+    const authToken = localStorage.getItem("ethioskill_token") || localStorage.getItem("token") || "";
+    const headers = { "Content-Type": "application/json" };
+    if (authToken) {
+      headers["Authorization"] = "Bearer " + authToken;
+    }
+
     await fetch(`${ETHIOSKILL_API_BASE}/api/state`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: headers,
       body: JSON.stringify({
         profile: profile,
-        video: entry
+        userVideo: videoUrl,
+        video: entry,
+        videos: updatedList
       })
     });
   } catch (e) {
@@ -338,6 +365,7 @@ async function uploadVideo(blob) {
   isUploading = true;
 
   try {
+    let finalVideoUrl = null;
     const formData = new FormData();
     formData.append("file", blob);
     formData.append("upload_preset", UPLOAD_PRESET);
@@ -347,18 +375,22 @@ async function uploadVideo(blob) {
       { method: "POST", body: formData }
     );
 
-    if (!res.ok) throw new Error("Upload failed");
+    if (res.ok) {
+      const data = await res.json();
+      finalVideoUrl = data && data.secure_url ? data.secure_url : null;
+    }
 
-    const data = await res.json();
-    const secureUrl = data && data.secure_url ? data.secure_url : null;
+    if (!finalVideoUrl) {
+      finalVideoUrl = await blobToBase64(blob);
+    }
 
-    if (secureUrl) {
-      await saveVideoToFeedAndBackend(secureUrl);
+    if (finalVideoUrl) {
+      await saveVideoToFeedAndBackend(finalVideoUrl);
       statusEl.innerText = "✅ UPLOADED";
       alert("✅ Skill Video Uploaded!");
       window.location.href = "feed.html";
     } else {
-      throw new Error("No secure_url returned");
+      throw new Error("No video URL or data generated");
     }
   } catch (err) {
     alert("❌ Upload failed");

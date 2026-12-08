@@ -66,6 +66,13 @@
             opacity: 0.35;
             cursor: not-allowed;
         }
+
+        .status-msg {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #ffcc00;
+            min-height: 20px;
+        }
     </style>
 </head>
 <body>
@@ -83,6 +90,7 @@
         <button type="button" id="startBtn">Record (ቅረጽ)</button>
         <button type="button" id="stopBtn" disabled>Stop (አቁም)</button>
         <button type="button" id="finishBtn" disabled>Finish (ጨርስ)</button>
+        <div id="statusText" class="status-msg"></div>
         <h2 id="display-name"></h2>
         <p id="display-education"></p>
     </div>
@@ -95,8 +103,9 @@
 
     <script>
         (function() {
-            const CLOUDINARY_CLOUD_NAME = "የአንተ_cloud_name";
-            const CLOUDINARY_UPLOAD_PRESET = "የአንተ_preset_ስም";
+            const CLOUDINARY_CLOUD_NAME = "dcemr1jgc";
+            const CLOUDINARY_UPLOAD_PRESET = "ethioskill_preset";
+            const API_BASE = "https://ethioskill-backend.onrender.com";
 
             let mediaRecorder = null;
             let recordedChunks = [];
@@ -112,6 +121,32 @@
             const startBtn = document.getElementById("startBtn");
             const stopBtn = document.getElementById("stopBtn");
             const finishBtn = document.getElementById("finishBtn");
+            const statusText = document.getElementById("statusText");
+
+            function setStatus(msg) {
+                if (statusText) {
+                    statusText.innerText = msg || "";
+                }
+            }
+
+            function loadSavedProfile() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem("userProfile") || "null");
+                    if (saved) {
+                        if (nameInput && saved.name && saved.name !== "ባለሙያ") {
+                            nameInput.value = saved.name;
+                        }
+                        if (eduInput && (saved.education || saved.edu)) {
+                            eduInput.value = saved.education || saved.edu;
+                        }
+                        if (skillsInput && saved.skill) {
+                            skillsInput.value = saved.skill;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Saved profile could not be loaded:", e);
+                }
+            }
 
             function syncProfileInputs() {
                 const nameVal = (nameInput && nameInput.value.trim()) || "";
@@ -119,13 +154,20 @@
                 const skillsVal = (skillsInput && skillsInput.value.trim()) || "";
                 const roleText = [eduVal, skillsVal].filter(Boolean).join(" • ") || "EthioSkill Creator";
 
-                const profileObj = {
-                    name: nameVal || "ባለሙያ",
+                let existingProfile = {};
+                try {
+                    existingProfile = JSON.parse(localStorage.getItem("userProfile") || "{}") || {};
+                } catch (e) {
+                    existingProfile = {};
+                }
+
+                const profileObj = Object.assign({}, existingProfile, {
+                    name: nameVal || existingProfile.name || "ባለሙያ",
                     education: eduVal,
                     edu: eduVal,
                     skill: skillsVal,
                     role: roleText
-                };
+                });
 
                 localStorage.setItem("userProfile", JSON.stringify(profileObj));
 
@@ -203,8 +245,31 @@
                 });
             }
 
+            async function syncStateToBackend(profileObj, entry) {
+                try {
+                    const authToken = localStorage.getItem("ethioskill_token") || localStorage.getItem("token") || "";
+                    const headers = { "Content-Type": "application/json" };
+                    if (authToken) {
+                        headers["Authorization"] = "Bearer " + authToken;
+                    }
+
+                    const existingFeed = JSON.parse(localStorage.getItem("allFeedVideos") || "[]");
+                    await fetch(API_BASE + "/api/state", {
+                        method: "POST",
+                        headers: headers,
+                        body: JSON.stringify({
+                            profile: profileObj,
+                            userVideo: entry.video,
+                            videos: existingFeed
+                        })
+                    });
+                } catch (err) {
+                    console.warn("Backend sync failed, localStorage is preserved:", err);
+                }
+            }
+
             function saveRecordedVideo(videoUrlOrData, profileObj) {
-                if (!videoUrlOrData) return;
+                if (!videoUrlOrData) return null;
 
                 localStorage.setItem("userVideo", videoUrlOrData);
                 localStorage.setItem("recordedVideo", videoUrlOrData);
@@ -223,6 +288,7 @@
                 const feedVideos = JSON.parse(localStorage.getItem("allFeedVideos") || "[]");
                 feedVideos.unshift(entry);
                 localStorage.setItem("allFeedVideos", JSON.stringify(feedVideos));
+                return entry;
             }
 
             if (startBtn) {
@@ -243,6 +309,7 @@
                     startBtn.disabled = true;
                     if (stopBtn) stopBtn.disabled = false;
                     if (finishBtn) finishBtn.disabled = true;
+                    setStatus("ቪዲዮ እየተቀረጸ ነው...");
                     console.log("መቅዳት ተጀምሯል...");
                 };
             }
@@ -257,6 +324,7 @@
                     if (startBtn) startBtn.disabled = false;
                     stopBtn.disabled = true;
                     if (finishBtn) finishBtn.disabled = false;
+                    setStatus("ቀረጻው ቆሟል። Finish የሚለውን ይጫኑ።");
                     alert("ቪዲዮው ተቀምጧል። Finish የሚለውን ይጫኑ!");
                 };
             }
@@ -266,6 +334,7 @@
                     if (isFinishing) return;
                     isFinishing = true;
                     finishBtn.disabled = true;
+                    setStatus("ቪዲዮው እየተቀመጠ እና እየተመሳሰለ ነው...");
 
                     const profileObj = syncProfileInputs();
 
@@ -275,7 +344,10 @@
                         if (!finalVideo) {
                             finalVideo = await blobToBase64(blob);
                         }
-                        saveRecordedVideo(finalVideo, profileObj);
+                        const savedEntry = saveRecordedVideo(finalVideo, profileObj);
+                        if (savedEntry) {
+                            await syncStateToBackend(profileObj, savedEntry);
+                        }
                     }
 
                     window.location.href = "Visual- portfolio.html";
@@ -286,6 +358,8 @@
             if (eduInput) eduInput.addEventListener("input", syncProfileInputs);
             if (skillsInput) skillsInput.addEventListener("input", syncProfileInputs);
 
+            loadSavedProfile();
+            syncProfileInputs();
             startCameraStream();
         })();
     </script>
