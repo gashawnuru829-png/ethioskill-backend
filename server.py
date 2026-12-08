@@ -349,11 +349,3 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
     app.run(host="0.0.0.0", port=port, debug=debug_mode)
-```[cite: 11]
-
-### የተጨመሩ እና የተስተካከሉ ነገሮች
-* ነባሩ የ `server.py` ኮድህ ሙሉ በሙሉ ሳይጠፋ ተይዟል[cite: 11]።
-* `database.py` በ `server.py` ውስጥ ተገናኝቷል (`init_db()`፣ `load_state()`፣ `save_state()`፣ `create_user()`፣ `get_user_by_phone()`፣ `create_session()`፣ `get_user_by_token()`)[cite: 11]።
-* `/api/db-health` እና `/api/me` endpoints ተጨምረዋል፣ እና `get_current_user()` መጀመሪያ ከ database sessions ያጣራል[cite: 11]።
-
-ይህንን `server.py` አስቀምጠህ ወደ GitHub push ስታደርግና Render ላይ ስትፈትሸው `/api/db-health` ምን መልስ ሰጠህ?
