@@ -270,7 +270,7 @@ def _read_table(table_name):
         conn = _pg_conn()
         try:
             cur = conn.cursor()
-            cur.execute(f"SELECT id, payload_json, created_at FROM {table_name} ORDER BY id ASC")
+            cur.execute(f"SELECT id, payload_json, created_at FROM {table_name} ORDER BY id DESC")
             rows = cur.fetchall()
             items = []
             for r in rows:
@@ -288,7 +288,7 @@ def _read_table(table_name):
     else:
         conn = _sqlite_conn()
         try:
-            rows = conn.execute(f"SELECT id, payload_json, created_at FROM {table_name} ORDER BY id ASC").fetchall()
+            rows = conn.execute(f"SELECT id, payload_json, created_at FROM {table_name} ORDER BY id DESC").fetchall()
             items = []
             for r in rows:
                 try:
@@ -358,6 +358,18 @@ def _append_item(table_name, item):
             conn.close()
 
 
+def _video_exists(video_url):
+    if not video_url:
+        return False
+    existing = _read_table("videos")
+    for item in existing:
+        if isinstance(item, dict):
+            url = item.get("video") or item.get("videoUrl") or item.get("url")
+            if url == video_url:
+                return True
+    return False
+
+
 def load_state():
     return {
         "engine": "postgres" if USE_POSTGRES else "sqlite",
@@ -370,18 +382,21 @@ def load_state():
 def save_state(payload):
     if "hire_request" in payload and payload["hire_request"]:
         _append_item("hire_requests", payload["hire_request"])
-
-    if "hire_requests" in payload and isinstance(payload["hire_requests"], list):
+    elif "hire_requests" in payload and isinstance(payload["hire_requests"], list):
         _replace_table("hire_requests", payload["hire_requests"])
 
     if "profile" in payload and payload["profile"]:
         _append_item("profiles", payload["profile"])
 
-    if "profiles" in payload and isinstance(payload["profiles"], list):
-        _replace_table("profiles", payload["profiles"])
-
     if "video" in payload and payload["video"]:
-        _append_item("videos", payload["video"])
+        vid_obj = payload["video"]
+        vid_url = vid_obj.get("video") or vid_obj.get("videoUrl") if isinstance(vid_obj, dict) else None
+        if not _video_exists(vid_url):
+            _append_item("videos", vid_obj)
 
     if "videos" in payload and isinstance(payload["videos"], list):
-        _replace_table("videos", payload["videos"])
+        for v in payload["videos"]:
+            if isinstance(v, dict):
+                vid_url = v.get("video") or v.get("videoUrl") or v.get("url")
+                if vid_url and not _video_exists(vid_url):
+                    _append_item("videos", v)
